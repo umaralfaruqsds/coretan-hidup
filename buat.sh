@@ -4,7 +4,7 @@
 #        sh buat.sh <folder>   membangun keduanya ke folder lain, plus versi ujinya
 cd "$(dirname "$0")" || exit 1
 N=/c/Windows/Microsoft.NET/Framework64/v4.0.30319; W="$(cygpath -m $N/WPF)"; ke="${1:-.}"
-opsi="-nologo -nowarn:618,436 -optimize+ -platform:x64 -r:$W/PresentationFramework.dll -r:$W/PresentationCore.dll -r:$W/WindowsBase.dll -r:$W/UIAutomationTypes.dll -r:System.Xaml.dll -r:System.Web.Extensions.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll -res:pintu/pintu.png,pintu.png -win32icon:pasang/ikon.ico"
+opsi="-nologo -nowarn:618,436 -optimize+ -platform:x64 -r:$W/PresentationFramework.dll -r:$W/PresentationCore.dll -r:$W/WindowsBase.dll -r:$W/UIAutomationTypes.dll -r:System.Xaml.dll -r:System.Web.Extensions.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll -res:pintu/pintu.png,pintu.png -res:pasang/folder.ico,folder.ico -win32icon:pasang/ikon.ico"
 semua="pemilik.cs bahasa.cs dunia.cs gerak.cs balok.cs folder.cs pulang.cs rasa.cs desktop.cs pintu.cs portal.cs senjata.cs otak.cs panel.cs layar.cs tinta.cs kertas.cs uji-kertas.cs uji-pintu.cs uji-oren.cs uji-bahasa.cs uji-balok.cs"
 bangun() { "$N/csc.exe" $opsi "-target:$1" "-main:$2" "-out:$ke/$3" $semua & }
 bangun winexe Program CoretanHidup.exe; bangun winexe KertasProgram KertasCoretan.exe

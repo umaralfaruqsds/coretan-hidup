@@ -16,7 +16,7 @@ Requires 64-bit Windows 10 or 11. No administrator rights needed.
 
 Windows may show "Windows protected your PC" because the program does not have a paid code-signing certificate yet. Make sure you downloaded it from this page. If in doubt, compare the file's SHA-256 with the one on the release page, or don't install it.
 
-To uninstall: **Settings > Apps > Coretan Hidup > Uninstall**. Characters and drawings you made are kept unless you choose to delete them.
+To uninstall: **Settings > Apps > Coretan Hidup > Uninstall**. Characters, drawings and worlds you made are kept unless you choose to delete them.
 
 ![The installer window in English](docs/pasang-en.png)
 
@@ -38,7 +38,7 @@ You can also make your own, up to 40 at once.
 - **Click a house** to enter its 3D room. You only see characters who are really in there.
 - **Change your wallpaper.** A dark one sends them to bed, a bright one wakes them up.
 - **Click the door at the edge of the screen** to send one of them to the next virtual desktop. Add a desktop with `Ctrl + Windows + D`.
-- **Play Block World** (Dunia Balok), an original 3D block game. Click the portal in the folder at the right edge of the screen and bring your characters along to dig, build, wire up ink machines and survive the night.
+- **Play Block World** (Dunia Balok), an original 3D block game. Open the **Dunia Balok** folder on the desktop, click the Pencil Gate once, and bring your characters along to dig, build, wire up ink machines and survive the night.
 - **Open Doodle Paper** (Kertas Coretan), a drawing app where they can stand on the lines you draw and read what you write.
 
 ![Two rooms inside the 3D houses](docs/rumah-3d-en.png)

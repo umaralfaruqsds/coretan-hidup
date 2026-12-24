@@ -3,7 +3,7 @@ use crate::{bahasa::{isi, t}, barang::*, dunia::*, hidup::*}; use glam::Vec3;
 pub const GAYA: f32 = 28.0; pub const LOMPAT: f32 = 8.9; pub const JANGKAUAN: f32 = 5.0; pub const MATA: f32 = 1.62;
 
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Mode { Santai, Bertahan, Kreatif }
-#[derive(Clone, Copy, PartialEq, Debug)] pub enum Bunyi { Ketuk(u8), Pecah(u8), Pasang(u8), Ambil, Makan, Sakit, Pukul, Lepas, Ledak, Genta, Misi, Pintu, Percik, Rakit, Patah, Raung, Mati }
+#[derive(Clone, Copy, PartialEq, Debug)] pub enum Bunyi { Ketuk(u8), Pecah(u8), Pasang(u8), Ambil, Makan, Sakit, Pukul, Lepas, Ledak, Genta, Misi, Pintu, Percik, Rakit, Patah, Raung, Mati, Gerbang }
 /// Tungku dan peti disebut dengan nomor petaknya.
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Buka { Meja, Tungku(i32), Peti(i32) }
 /// Yang ditekan pemain. `maju` dan `samping` dari -1 sampai 1; arah pandangnya ada di pemain.

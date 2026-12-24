@@ -38,7 +38,7 @@ Kamu juga bisa membuat tokoh sendiri, paling banyak 40 sekaligus.
 - **Klik rumahnya** untuk masuk ke ruangan 3D. Yang tampak di dalam hanya tokoh yang sungguh sedang ada di sana.
 - **Ganti wallpaper.** Wallpaper gelap membuat mereka tidur, wallpaper terang membangunkan mereka.
 - **Klik pintu di tepi layar** untuk mengirim satu tokoh ke desktop virtual berikutnya. Tambah desktop dengan `Ctrl + Windows + D`.
-- **Main Dunia Balok**, game balok 3D rancangan sendiri. Klik portal di folder tepi kanan layar, lalu ajak tokohmu ikut menggali, membangun, merakit mesin tinta, dan bertahan malam.
+- **Main Dunia Balok**, game balok 3D rancangan sendiri. Buka folder **Dunia Balok** di desktop, klik Gerbang Pensilnya sekali, lalu ajak tokohmu ikut menggali, membangun, merakit mesin tinta, dan bertahan malam.
 - **Buka Kertas Coretan**, aplikasi gambar tempat mereka bisa menginjak garis yang kamu buat dan membaca tulisanmu.
 
 ![Dua ruangan di dalam rumah 3D](docs/rumah-3d.png)

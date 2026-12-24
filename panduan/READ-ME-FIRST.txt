@@ -24,7 +24,8 @@ THINGS TO TRY
   Add a desktop with Ctrl + Windows + D. Switch with Ctrl + Windows + arrow.
 
 BLOCK WORLD (3D game)
-- There is a folder with a portal at the right edge of the screen. Invite your characters in, or play alone.
+- Double-click the "Dunia Balok" folder on the desktop, then click the gate once to enter your latest world. "Invite friends" brings your characters along.
+- No folder on the desktop? Then the portal is at the right edge of the screen. To move it, right-click the Coretan Hidup icon near the clock and choose "Move the portal to a desktop icon".
 - Dig, build, craft, farm and survive the night. Three modes: Survival, Relaxed and Creative.
 - W A S D walk, mouse look, left click dig, right click place, Space jump, E bag, T friends, M map, Esc pause and mouse speed.
 - Ink machines: connect an Ink bottle, Step pad or Night petal through Ink lines to a Paper lantern, a door or a firecracker.

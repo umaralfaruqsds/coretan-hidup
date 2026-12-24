@@ -23,7 +23,7 @@ static class Win {
     public delegate bool Cb(IntPtr h, IntPtr l);
     [DllImport("user32.dll")] public static extern bool EnumWindows(Cb c, IntPtr l);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
-    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool AllowSetForegroundWindow(int pid);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
     [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int i, int v);
@@ -81,11 +81,12 @@ public partial class Program {
 
     [STAThread] static int Main(string[] arg) {
         if (arg.Length > 1 && arg[0] == "--uji") return Uji.Jalan(arg[1], arg.Length > 2 ? arg[2] : "");
+        if (arg.Length > 0 && arg[0] == "--folder-desktop") return PasangFolder(pintasanBalok, System.Reflection.Assembly.GetExecutingAssembly().Location, true) ? 0 : 1; // hanya memasang ikonnya
         bool baru; var tutup = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\CoretanHidup-tutup", out baru);
-        bool mauPanel = arg.Length > 0 && arg[0] == "--panel"; bool baru2; var minta = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\CoretanHidup-panel", out baru2);
+        bool mauPanel = arg.Length > 0 && arg[0] == "--panel"; bool baru2; var minta = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\CoretanHidup-panel", out baru2); bool mauBalok = arg.Length > 0 && arg[0] == "--balok"; var mintaBalok = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\CoretanHidup-balok", out baru2);
         if (arg.Length > 0 && arg[0] == "--ganti") { for (int i = 0; i < 80 && !baru; i++) { tutup.Dispose(); Thread.Sleep(100); tutup = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\CoretanHidup-tutup", out baru); } if (!baru) return 0; } // menunggu versi lama selesai menutup
-        if (!baru) { (mauPanel ? minta : tutup).Set(); return 0; } // dibuka kedua kali = ditutup, kecuali yang diminta panelnya
-        if (mauPanel) minta.Set();
+        if (!baru) { if (mauBalok) Win.AllowSetForegroundWindow(-1); (mauBalok ? mintaBalok : mauPanel ? minta : tutup).Set(); return 0; } // dibuka kedua kali = ditutup, kecuali yang diminta panelnya
+        if (mauPanel) minta.Set(); if (mauBalok) mintaBalok.Set();
         pid = (uint)Process.GetCurrentProcess().Id; using (var g = System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) skala = g.DpiX / 96.0;
         app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         w = new Dunia(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight, SystemParameters.WorkArea.Bottom);
@@ -93,7 +94,7 @@ public partial class Program {
         baris = new Barisan(w); w.Isi(Muat(berkas)); IkonFolder.Mulai(skala); Ikon(); var jam = Stopwatch.StartNew(); double lalu = 0; int n = 0; Win.POINT c; Win.GetCursorPos(out c); w.Kursor = new Point(c.X / skala, c.Y / skala);
         bool sedang = false; double jarak = .011; Denyut.Mulai(app.Dispatcher, () => jarak, () => { // mengikuti layar, kira-kira 60 gambar per detik
             if (sedang || jam.Elapsed.TotalSeconds - lalu < jarak) return; sedang = true; // membuat jendela bisa memanggil detak lagi di tengah jalan
-            try { if (minta.WaitOne(0)) BukaPanel(); if (mintaRumah.WaitOne(0)) MasukRumah(0); Detak(jam, tutup, ref lalu, ref n); } finally { sedang = false; }
+            try { if (minta.WaitOne(0)) BukaPanel(); if (mintaRumah.WaitOne(0)) MasukRumah(0); if (mintaBalok.WaitOne(0)) BukaBalok(true); Detak(jam, tutup, ref lalu, ref n); } finally { sedang = false; }
             // makin ramai, makin hemat; semua tidur: hampir berhenti
             var kd = baris.Kini; jarak = diDalam ? .1 : kd.Tokohs.All(t => t.DiRumah >= 0 || (t.Tertidur && w.Menganggur > 5)) && kd.Bola == null && kd.Bendas.All(b => !(b is Balon) && (!(b is PintuDesktop) || ((PintuDesktop)b).Diam)) ? diLain ? .05 : .085 : kd.Tokohs.Count > 24 ? .042 : kd.Tokohs.Count > 5 ? .028 : .011;
         });
@@ -201,7 +202,7 @@ public partial class Program {
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
     static void Ikon() {
-        var m = new WF.ContextMenuStrip(); m.Items.Add(Kata.T("Masuk rumah 3D"), null, delegate { MasukRumah(0); }); m.Items.Add(Kata.T("Bangunkan semua"), null, delegate { BangunkanSemua(); }); var ikut = new WF.ToolStripMenuItem(Kata.T(TeksIkut())); ikut.Click += delegate { AturIkut(); ikut.Text = Kata.T(TeksIkut()); }; m.Items.Add(ikut); m.Items.Add(Kata.T("Semua bangun rumah"), null, delegate { BangunSemua(); }); m.Items.Add(Kata.T("Semua sembunyi di folder"), null, delegate { foreach (var t in baris.Tokohs) t.Pesan("folder"); }); m.Items.Add(Kata.T("Ajak semua main Dunia Balok"), null, delegate { AjakMain(null); }); m.Items.Add(Kata.T("Folder portal: tampil/sembunyi"), null, delegate { AturPortal(true); }); m.Items.Add(Kata.T("Panggil semua ke desktop ini"), null, delegate { PanggilKeSini(); }); m.Items.Add(Kata.T("Semua pulang ke Desktop 1"), null, delegate { SemuaPulang(); }); if (Milik.Claude) m.Items.Add(Kata.T("Ngobrol dengan Claude..."), null, delegate { BukaObrolan(); }); m.Items.Add(Kata.T("Bikin tokoh baru..."), null, delegate { BukaPanel(); }); m.Items.Add(Kata.T("Buka Kertas Coretan"), null, delegate { BukaKertas(); }); var jedaItem = new WF.ToolStripMenuItem(Kata.T(jeda ? "Lanjut" : "Jeda")); jedaItem.Click += delegate { jeda = !jeda; jedaItem.Text = Kata.T(jeda ? "Lanjut" : "Jeda"); }; m.Items.Add(jedaItem); var bh = new WF.ToolStripMenuItem("Bahasa / Language"); foreach (var en in new[] { false, true }) { bool ing = en; bh.DropDownItems.Add(new WF.ToolStripMenuItem(en ? "English" : "Bahasa Indonesia", null, delegate { GantiBahasa(ing); }) { Checked = Kata.Inggris == en }); } m.Items.Add(bh); m.Items.Add(Kata.T("Tutup"), null, delegate { Keluar(); });
+        var m = new WF.ContextMenuStrip(); m.Items.Add(Kata.T("Masuk rumah 3D"), null, delegate { MasukRumah(0); }); m.Items.Add(Kata.T("Bangunkan semua"), null, delegate { BangunkanSemua(); }); var ikut = new WF.ToolStripMenuItem(Kata.T(TeksIkut())); ikut.Click += delegate { AturIkut(); ikut.Text = Kata.T(TeksIkut()); }; m.Items.Add(ikut); m.Items.Add(Kata.T("Semua bangun rumah"), null, delegate { BangunSemua(); }); m.Items.Add(Kata.T("Semua sembunyi di folder"), null, delegate { foreach (var t in baris.Tokohs) t.Pesan("folder"); }); m.Items.Add(Kata.T("Ajak semua main Dunia Balok"), null, delegate { AjakMain(null); }); m.Items.Add(Kata.T("Folder portal: tampil/sembunyi"), null, delegate { AturPortal(true); }); Func<string> teksFolder = () => Kata.T(FolderDesktop ? "Kembalikan portal ke tepi layar" : "Pindahkan portal ke ikon di desktop"); var letak = new WF.ToolStripMenuItem(teksFolder()); letak.Click += delegate { GantiFolder(!FolderDesktop); }; m.Opening += delegate { letak.Text = teksFolder(); }; m.Items.Add(letak); m.Items.Add(Kata.T("Panggil semua ke desktop ini"), null, delegate { PanggilKeSini(); }); m.Items.Add(Kata.T("Semua pulang ke Desktop 1"), null, delegate { SemuaPulang(); }); if (Milik.Claude) m.Items.Add(Kata.T("Ngobrol dengan Claude..."), null, delegate { BukaObrolan(); }); m.Items.Add(Kata.T("Bikin tokoh baru..."), null, delegate { BukaPanel(); }); m.Items.Add(Kata.T("Buka Kertas Coretan"), null, delegate { BukaKertas(); }); var jedaItem = new WF.ToolStripMenuItem(Kata.T(jeda ? "Lanjut" : "Jeda")); jedaItem.Click += delegate { jeda = !jeda; jedaItem.Text = Kata.T(jeda ? "Lanjut" : "Jeda"); }; m.Items.Add(jedaItem); var bh = new WF.ToolStripMenuItem("Bahasa / Language"); foreach (var en in new[] { false, true }) { bool ing = en; bh.DropDownItems.Add(new WF.ToolStripMenuItem(en ? "English" : "Bahasa Indonesia", null, delegate { GantiBahasa(ing); }) { Checked = Kata.Inggris == en }); } m.Items.Add(bh); m.Items.Add(Kata.T("Tutup"), null, delegate { Keluar(); });
         m.Opened += delegate { Jendela.Menu++; ikut.Text = Kata.T(TeksIkut()); }; m.Closed += delegate { Jendela.Menu = Math.Max(0, Jendela.Menu - 1); };
         ikon = new WF.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(exe), Text = Kata.T("Coretan Hidup (klik kanan untuk menu)"), ContextMenuStrip = m, Visible = true }; ikon.MouseDoubleClick += delegate { BukaPanel(); };
     }

@@ -24,7 +24,8 @@ RUMAH
 - Wallpaper gelap: mereka tidur. Wallpaper terang: mereka bangun. Bisa diganti menjadi menurut jam lewat ikon dekat jam.
 
 DUNIA BALOK (game 3D)
-- Di tepi kanan layar ada folder berisi portal. "Ajak main" membawa tokohmu masuk, "Main sendiri" langsung bermain.
+- Klik dua kali folder "Dunia Balok" di desktop, lalu klik gerbangnya sekali untuk masuk ke dunia terakhirmu. "Ajak teman" membawa tokohmu ikut.
+- Tidak ada foldernya di desktop? Berarti portalnya ada di tepi kanan layar. Untuk memindahkannya, klik kanan ikon Coretan Hidup dekat jam, lalu "Pindahkan portal ke ikon di desktop".
 - Gali, bangun, rakit alat, bertani, dan bertahan malam. Ada tiga mode: Bertahan, Santai, dan Kreatif.
 - W A S D jalan, mouse melihat, klik kiri gali, klik kanan pasang, Spasi lompat, E tas, T teman, M peta, Esc jeda dan kecepatan mouse.
 - Mesin tinta: sambungkan Botol tinta, Pijakan, atau Kelopak malam lewat Jalur tinta ke Lampion, pintu, atau mercon.
