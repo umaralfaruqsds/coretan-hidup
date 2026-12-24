@@ -109,7 +109,7 @@ public partial class Dunia {
 /// Balon kata yang mengikuti kepala tokohnya.
 public class Balon : Benda {
     public bool Pikiran; public readonly Tokoh Siapa; readonly string teks; double umur; readonly double lama; readonly Dunia w; FormattedText t;
-    public Balon(Dunia d, Tokoh s, string kata) { w = d; Siapa = s; teks = kata; lama = 2.6 + kata.Length * .06; }
+    public Balon(Dunia d, Tokoh s, string kata) { w = d; Siapa = s; teks = Kata.T(kata); lama = 2.6 + teks.Length * .06; }
     public void Langkah(double dt) { umur += dt; if (umur > lama || Siapa.Mati || Siapa.Dihapus) Mati = true; }
     double Kiri { get { return Math.Max(4, Math.Min(w.L - 244, Siapa.X - 120)); } }
     public override Rect Kotak() { return new Rect(Kiri, Math.Max(2, Siapa.Y - 212), 240, 124); }
@@ -491,7 +491,7 @@ public partial class Tokoh : Benda {
             }
             else { double n = 6 + e[3] * 4, x = e[1] + e[3] * 9, y = e[2] - e[3] * 26; var z = new[] { new Point(x, y), new Point(x + n, y), new Point(x, y + n), new Point(x + n, y + n) }; d.PushOpacity(Math.Max(0, 1 - e[3] / 1.8)); Garis(d, Pena("#f4efe2", 5), z); Garis(d, Pena("#2f5d8c", 2.6), z); d.Pop(); }
         }
-        if (Sorot || Dipegang) { var t = Teks(w.Asal.AdaRumah ? Nama + "  \u00b7  " + NamaEmosi[Emosi] : Nama, 13); var p = new Point(r.Kepala.X - t.Width / 2, r.Kepala.Y - 38); d.DrawRoundedRectangle(Warna("#20242b"), null, new Rect(p.X - 7, p.Y - 2, t.Width + 14, t.Height + 4), 6, 6); d.DrawText(t, p); }
+        if (Sorot || Dipegang) { var t = Teks(w.Asal.AdaRumah ? Nama + "  \u00b7  " + Kata.T(NamaEmosi[Emosi]) : Nama, 13); var p = new Point(r.Kepala.X - t.Width / 2, r.Kepala.Y - 38); d.DrawRoundedRectangle(Warna("#20242b"), null, new Rect(p.X - 7, p.Y - 2, t.Width + 14, t.Height + 4), 6, 6); d.DrawText(t, p); }
         d.Pop();
     }
 #pragma warning disable 618

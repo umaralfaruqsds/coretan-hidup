@@ -1,25 +1,19 @@
 CORETAN HIDUP ("Living Doodles")
-Five stick figures that live on your Windows screen. The program itself is in Indonesian; this page explains the menu.
+Five stick figures that live on your Windows screen.
 
 START       Click the Coretan Hidup icon on the desktop or in the Start menu.
-CLOSE       Click the same icon again, or right-click any character and choose "Tutup Coretan Hidup".
+CLOSE       Click the same icon again, or right-click any character and choose "Close Coretan Hidup".
 UNINSTALL   Windows Settings > Apps > Coretan Hidup > Uninstall.
+LANGUAGE    Right-click a character, then Bahasa / Language. English and Indonesian.
 
 THE GANG
 Oren (orange, the helper with a pencil), Saga (red, playful), Daun (green, the jumper), Nila (purple, caring), Kunyit (yellow, football fan).
 
-MENU WORDS
-Masuk rumah 3D            enter the 3D house
-Bagaimana kabarmu?        how are you?
-Suruh pulang untuk...     send home to: Makan (eat), Minum (drink), Tidur sebentar (nap), Mandi (bathe)
-Semua bangun rumah        everyone builds the houses
-Sembunyi di folder        hide in a folder icon
-Menyusup ke...            sneak to another desktop
-Bikin tokoh baru...       make a new character
-Buka Kertas Coretan       open the drawing app
-Hapus <name>              delete that character
-Tutup Coretan Hidup       close the program
-In the tray menu: Bangunkan semua (wake everyone), Jeda (pause), Tutup (close).
+THE MENUS
+- Right-click a character: enter the 3D house, ask how they are, send them home to eat, drink, nap or bathe,
+  hide in a folder, sneak to another desktop, make a new character, or open Doodle Paper.
+- Right-click the small icon near the clock to tell everyone at once, to pause, or to close the program.
+- In Doodle Paper, pick the Text tool, write "high five", "jump" or "ball", then press Enter.
 
 THINGS TO TRY
 - Drag a character and throw it. Click the ball to kick it.

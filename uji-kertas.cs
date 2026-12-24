@@ -71,7 +71,7 @@ public static class UjiKertas {
     /// Jalur versi layar (tanpa kertas dan tanpa foto), ke Claude sungguhan: uji-kertas.exe --tanya <pertanyaan>
     public static int TanyaLayar(string s) { var o = new Otak(false); var w = new Dunia(1280, 720, 700); w.Isi(Ciri.Geng()); o.Tanya(s, w.Keadaan(), null); Jawaban j; while ((j = o.Ambil()) == null) System.Threading.Thread.Sleep(20); Console.WriteLine("> " + s + "\n" + (j.Galat ?? j.Ucapan) + " | aksi=" + j.Aksi + " siapa=" + j.Siapa + " gambar=" + j.Gambar.Count); return j.Galat == null ? 0 : 1; }
     public static int Jalan(string folder) {
-        Milik.Claude = true;
+        Milik.Claude = true; Kata.Inggris = false;
         new Application(); var lembar = new RenderTargetBitmap(1920, 1440, 96, 96, PixelFormats.Pbgra32); int ke = 0; Action<Kertas, string> foto = (k, s) => { var v = new DrawingVisual(); using (var d = v.RenderOpen()) { d.DrawImage(k.Potret(true), new Rect(ke % 3 * 640, ke / 3 * 360, 638, 358)); d.DrawText(Tokoh.Teks(s, 15), P(ke % 3 * 640 + 8, ke / 3 * 360 + 6)); d.DrawText(new FormattedText(s, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 15, Brushes.Black), P(ke % 3 * 640 + 8, ke / 3 * 360 + 6)); } lembar.Render(v); ke++; };
         // tinta
         var a = Buat(folder, 1); a.Ukuran = 2; Tarik(a, Alat.Garis, P(300, 400), P(700, 400)); var pl = a.T.Pijakan(); Cek(pl.Count == 1 && Math.Abs(pl[0].Y - 394) <= 2 && pl[0].X0 < 300 && pl[0].X1 > 696, "garis jadi pijakan " + string.Join(";", pl.Select(p => p.X0 + "-" + p.X1 + "@" + p.Y)));

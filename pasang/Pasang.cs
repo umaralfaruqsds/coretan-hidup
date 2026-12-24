@@ -5,7 +5,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 [assembly: AssemblyTitle("Coretan Hidup Setup")] [assembly: AssemblyProduct("Coretan Hidup")] [assembly: AssemblyVersion(Pasang.Versi + ".0")] [assembly: AssemblyFileVersion(Pasang.Versi + ".0")]
 
 static class Pasang {
-    public const string Versi = "1.0.0", Nama = "Coretan Hidup", Kunci = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CoretanHidup", KunciBahasa = @"Software\CoretanHidup", Acara = "Local\\CoretanHidup-tutup";
+    public const string Versi = "1.1.0", Nama = "Coretan Hidup", Kunci = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CoretanHidup", KunciBahasa = @"Software\CoretanHidup", Acara = "Local\\CoretanHidup-tutup";
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Nama);
     static readonly string[] program = { "CoretanHidup.exe", "KertasCoretan.exe", "Rumah3D.exe", "Copot.exe" }, bacaan = { "BACA-DULU.txt", "READ-ME-FIRST.txt", "LISENSI-PIHAK-KETIGA.txt" };
     /// Yang dibuat pengguna. Tidak pernah dihapus kecuali ia memintanya saat mencopot.
@@ -33,7 +33,8 @@ static class Pasang {
     }
     static void Buang(string f) { if (!File.Exists(f)) return; File.SetAttributes(f, FileAttributes.Normal); try { File.Delete(f); } catch (UnauthorizedAccessException) { File.Move(f, Path.Combine(Path.GetTempPath(), "CoretanHidup-bekas-" + Guid.NewGuid().ToString("N").Substring(0, 8))); } } // yang masih berjalan tidak bisa dihapus, tetapi bisa dipindah
     public static void Memasang(bool diDesktop, Action<double> maju) {
-        Directory.CreateDirectory(Folder); Tutup(); maju(.2); int n = 0; var semua = program.Concat(bacaan).ToArray();
+        Directory.CreateDirectory(Folder); Tutup(); Bahasa.Simpan(); maju(.2); // tokohnya memakai bahasa yang dipilih di sini
+        int n = 0; var semua = program.Concat(bacaan).ToArray();
         foreach (var f in semua) { var ke = Path.Combine(Folder, f); var baru = ke + ".baru"; Buang(baru); using (var s = Isi(f)) { if (s == null) throw new IOException(Bahasa.T("Pemasang ini tidak lengkap. Unduh lagi.", "This installer is incomplete. Please download it again.")); using (var o = File.Create(baru)) s.CopyTo(o); } Buang(ke); File.Move(baru, ke); if (program.Contains(f)) File.SetAttributes(ke, FileAttributes.Hidden); maju(.2 + .6 * ++n / semua.Length); }
         Jalan(IkonMenu); if (diDesktop) Jalan(IkonDesktop); maju(.9); var copot = "\"" + Path.Combine(Folder, "Copot.exe") + "\"";
         using (var k = Registry.CurrentUser.CreateSubKey(Kunci)) { k.SetValue("DisplayName", Nama); k.SetValue("DisplayVersion", Versi); k.SetValue("Publisher", Nama); k.SetValue("DisplayIcon", Path.Combine(Folder, program[0])); k.SetValue("InstallLocation", Folder); k.SetValue("UninstallString", copot); k.SetValue("QuietUninstallString", copot + " --diam"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); k.SetValue("EstimatedSize", (int)(semua.Sum(f => new FileInfo(Path.Combine(Folder, f)).Length) / 1024)); } maju(1);
@@ -44,7 +45,7 @@ static class Pasang {
     }
     /// Hanya menghapus berkas yang namanya dikenal. Foldernya dihapus kalau sudah kosong.
     public static void Mencopot(bool hapusBuatan, Action<double> maju) {
-        Tutup(); maju(.4); foreach (var f in program.Concat(bacaan)) Buang(Path.Combine(Folder, f)); if (hapusBuatan) foreach (var f in buatan) Buang(Path.Combine(Folder, f)); maju(.7); Buang(IkonDesktop); Buang(IkonMenu); Registry.CurrentUser.DeleteSubKeyTree(Kunci, false);
+        Tutup(); maju(.4); foreach (var f in program.Concat(bacaan)) Buang(Path.Combine(Folder, f)); if (hapusBuatan) foreach (var f in buatan) Buang(Path.Combine(Folder, f)); maju(.7); Buang(IkonDesktop); Buang(IkonMenu); Registry.CurrentUser.DeleteSubKeyTree(Kunci, false); using (var k = Registry.CurrentUser.OpenSubKey(KunciBahasa, true)) if (k != null) k.DeleteValue("Bahasa", false);
         if (Directory.Exists(Folder) && !Directory.EnumerateFileSystemEntries(Folder).Any()) Directory.Delete(Folder); maju(1);
     }
     public static void Buka() { Process.Start(new ProcessStartInfo(Path.Combine(Folder, program[0])) { WorkingDirectory = Folder, UseShellExecute = false }); }
@@ -83,7 +84,7 @@ class Layar : Window {
         } else {
             judul.Text = tahap == 2 ? T("Siap dimainkan!", "Ready to play!") : "Coretan Hidup"; pilihan.Content = T("Taruh ikon di desktop", "Put an icon on the desktop");
             isi.Text = tahap == 2 ? T("Klik ikon Coretan Hidup untuk memanggil mereka, dan klik sekali lagi untuk menutupnya. Klik kanan salah satu tokoh untuk melihat semua pilihan.", "Click the Coretan Hidup icon to call them, and click it again to close them. Right-click any character to see all options.") : T("Lima orang garis yang hidup di layarmu: membangun rumah, makan, tidur, mengobrol, dan menyusup ke desktop sebelah lewat pintu.", "Five stick figures that live on your screen: they build houses, eat, sleep, chat, and sneak to the next desktop through a door.");
-            kabar.Text = galat ?? (tahap == 0 ? T("Hanya untuk akunmu, tanpa izin administrator. Tidak memakai internet dan tidak menyala sendiri.", "For your account only, no administrator rights. It does not use the internet and never starts by itself.") : tahap == 2 && Bahasa.Inggris ? "The characters themselves speak Indonesian." : ""); utama.Content = tahap == 2 ? T("Mainkan sekarang", "Play now") : tahap == 1 ? T("Memasang...", "Installing...") : T("Pasang", "Install");
+            kabar.Text = galat ?? (tahap == 0 ? T("Hanya untuk akunmu, tanpa izin administrator. Tidak memakai internet dan tidak menyala sendiri.", "For your account only, no administrator rights. It does not use the internet and never starts by itself.") : tahap == 2 ? T("Tokohnya memakai bahasa yang kamu pilih. Untuk mengganti: klik kanan tokoh, lalu Bahasa / Language.", "The characters use the language you picked. To change it, right-click a character and choose Bahasa / Language.") : ""); utama.Content = tahap == 2 ? T("Mainkan sekarang", "Play now") : tahap == 1 ? T("Memasang...", "Installing...") : T("Pasang", "Install");
         } kabar.Visibility = kabar.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; kabar.Foreground = galat != null ? W("#a3241c") : pudar;
     }
     void Utama() {

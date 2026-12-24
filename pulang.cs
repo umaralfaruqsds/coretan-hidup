@@ -27,7 +27,7 @@ public static class Langit {
 /// Menyebut waktu seperti orang berbicara.
 public static class Jam {
     public static string Bagian(DateTime t) { int j = t.Hour; return j < 4 ? "dini hari" : j < 11 ? "pagi" : j < 15 ? "siang" : j < 18 ? "sore" : "malam"; }
-    public static string Sebut(DateTime t) { int j = t.Hour % 12; return "jam " + (j == 0 ? 12 : j) + (t.Minute > 0 ? "." + t.Minute.ToString("00") : "") + " " + Bagian(t); }
+    public static string Sebut(DateTime t) { int j = t.Hour % 12; if (Kata.Inggris) return (j == 0 ? 12 : j) + ":" + t.Minute.ToString("00") + " " + Kata.T(Bagian(t)); return "jam " + (j == 0 ? 12 : j) + (t.Minute > 0 ? "." + t.Minute.ToString("00") : "") + " " + Bagian(t); }
 }
 
 public partial class Dunia {

@@ -5,6 +5,8 @@ MEMANGGIL   Klik ikon Coretan Hidup di desktop atau di menu Start.
 MENUTUP     Klik ikon yang sama sekali lagi, atau klik kanan salah satu tokoh, lalu "Tutup Coretan Hidup".
 MENCOPOT    Setelan Windows > Aplikasi > Coretan Hidup > Copot.
 
+BAHASA      Klik kanan tokoh, lalu Bahasa / Language. Ada Indonesia dan Inggris.
+
 GENG LIMA
 Oren (penolong, membawa pensil), Saga (jenaka), Daun (pelompat), Nila (penyayang), Kunyit (jago bola).
 

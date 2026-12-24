@@ -54,7 +54,7 @@ Kode sumbernya juga memuat sambungan AI ke Claude Code yang hanya dipakai di lap
 
 ## Yang perlu diketahui
 
-- Tokoh dan menunya berbahasa Indonesia. Pemasang dan panduannya tersedia dalam dua bahasa.
+- Tokoh, menu, rumah 3D, pemasang, dan panduannya tersedia dalam bahasa Indonesia dan Inggris. Untuk mengganti, klik kanan tokoh, lalu pilih **Bahasa / Language**.
 - Beban prosesor sekitar 10–17% di laptop pembuatnya. Kalau terasa berat, hapus beberapa tokoh.
 - Kalau kamu memakai lebih dari satu monitor, mereka hanya ada di monitor utama.
 
@@ -65,7 +65,7 @@ Butuh Windows, Git Bash, dan [Rust](https://www.rust-lang.org) dengan toolchain 
 ```sh
 sh rilis.sh        # membuat rilis/CoretanHidup-Setup.exe
 sh buat.sh hasil   # membangun program dan alat ujinya ke folder hasil (folder itu harus sudah ada)
-hasil/uji-layar.exe --uji hasil gambar   # juga: dunia, badan, oren, pintu1, pintu2, pintu3
+hasil/uji-layar.exe --uji hasil gambar   # juga: dunia, badan, oren, inggris, pintu1, pintu2, pintu3
 ```
 
 | Bagian | Isi |

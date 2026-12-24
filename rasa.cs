@@ -46,7 +46,7 @@ public partial class Tokoh {
     /// Pengguna melakukannya sendiri di rumah 3D sebagai tokoh ini.
     public void Dirawat(int k) { if (DiRumah >= 0) { Rasa[k] = Math.Max(0, Rasa[k] - .11); Rasakan(k == 3 ? 14 : 1, 12); } }
     public void SebutKabar() {
-        var s = new[] { "lapar", "haus", "capek", "gerah", "bosan" }.Where((x, i) => Rasa[i] > .5).ToList(); int e = Emosi; Ucap(s.Count == 0 ? "Aku baik-baik saja. Lagi " + NamaEmosi[e] + "." : "Aku agak " + (s.Count == 1 ? s[0] : string.Join(", ", s.Take(s.Count - 1)) + " dan " + s.Last()) + ".");
+        var s = new[] { "lapar", "haus", "capek", "gerah", "bosan" }.Where((x, i) => Rasa[i] > .5).Select(Kata.T).ToList(); int e = Emosi; Ucap(s.Count == 0 ? "Aku baik-baik saja. Lagi " + Kata.T(NamaEmosi[e]) + "." : "Aku agak " + (s.Count == 1 ? s[0] : string.Join(", ", s.Take(s.Count - 1)) + Kata.T(" dan ") + s.Last()) + ".");
     }
 
     int kegKe = -1; double kegSampai, jedaKeg;

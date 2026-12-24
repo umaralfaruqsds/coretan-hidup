@@ -4,7 +4,7 @@
 
 Five stick figures that live on your Windows screen. They walk on the taskbar and on your windows, build block houses, chat, eat, bathe, sleep, and sneak to the next desktop through a door.
 
-![Five block houses, five stick figures and a door to Desktop 2](docs/desktop.png)
+![Five block houses, five stick figures and a door to Desktop 2](docs/desktop-en.png)
 
 ## Install
 
@@ -38,9 +38,9 @@ You can also make your own, up to 40 at once.
 - **Click a house** to enter its 3D room. You only see characters who are really in there.
 - **Change your wallpaper.** A dark one sends them to bed, a bright one wakes them up.
 - **Click the door at the edge of the screen** to send one of them to the next virtual desktop. Add a desktop with `Ctrl + Windows + D`.
-- **Open Kertas Coretan**, a drawing app where they can stand on the lines you draw and read what you write.
+- **Open Doodle Paper** (Kertas Coretan), a drawing app where they can stand on the lines you draw and read what you write.
 
-![Two rooms inside the 3D houses](docs/rumah-3d.png)
+![Two rooms inside the 3D houses](docs/rumah-3d-en.png)
 
 ## Safety and privacy
 
@@ -54,7 +54,7 @@ The source code also contains an AI link to Claude Code that is only used on the
 
 ## Good to know
 
-- The characters and menus are in Indonesian. The installer and the guide come in both languages, and the guide explains the menu words.
+- The characters, menus, 3D rooms, installer and guide come in English and Indonesian. To switch, right-click a character and choose **Bahasa / Language**.
 - It uses about 10–17% of the processor on the author's laptop. If it feels heavy, delete a few characters.
 - With more than one monitor, they stay on the main one.
 
@@ -65,7 +65,7 @@ You need Windows, Git Bash and [Rust](https://www.rust-lang.org) with the GNU to
 ```sh
 sh rilis.sh        # makes rilis/CoretanHidup-Setup.exe
 sh buat.sh hasil   # builds the program and its test tools into the folder hasil (the folder must exist)
-hasil/uji-layar.exe --uji hasil gambar   # also: dunia, badan, oren, pintu1, pintu2, pintu3
+hasil/uji-layar.exe --uji hasil gambar   # also: dunia, badan, oren, inggris, pintu1, pintu2, pintu3
 ```
 
 | Part | Contents |
