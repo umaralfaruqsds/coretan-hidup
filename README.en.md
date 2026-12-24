@@ -38,9 +38,12 @@ You can also make your own, up to 40 at once.
 - **Click a house** to enter its 3D room. You only see characters who are really in there.
 - **Change your wallpaper.** A dark one sends them to bed, a bright one wakes them up.
 - **Click the door at the edge of the screen** to send one of them to the next virtual desktop. Add a desktop with `Ctrl + Windows + D`.
+- **Play Block World** (Dunia Balok), an original 3D block game. Click the portal in the folder at the right edge of the screen and bring your characters along to dig, build, wire up ink machines and survive the night.
 - **Open Doodle Paper** (Kertas Coretan), a drawing app where they can stand on the lines you draw and read what you write.
 
 ![Two rooms inside the 3D houses](docs/rumah-3d-en.png)
+
+![The Block World title screen](docs/dunia-balok-en.png)
 
 ## Safety and privacy
 
@@ -48,7 +51,7 @@ You can also make your own, up to 40 at once.
 - It **never starts by itself** when the computer starts.
 - It only reads the position of windows, folder icons and the cursor, the brightness of your wallpaper, and the list of virtual desktops. It does not read file names or contents, and it does not take pictures of your screen.
 - It does not open, move or change your windows, folders or desktops.
-- It only saves your characters, houses and drawings, in its own folder.
+- It only saves your characters, houses, drawings and block worlds, in its own folder.
 
 The source code also contains an AI link to Claude Code that is only used on the author's laptop. On any other computer that part is off, and the orange character is called Oren.
 
@@ -72,6 +75,7 @@ hasil/uji-layar.exe --uji hasil gambar   # also: dunia, badan, oren, inggris, pi
 |---|---|
 | `*.cs` | characters, movement, houses, doors and the drawing app (C#, WPF) |
 | `rumah3d/` | the 3D rooms (Rust, OpenGL) |
+| `balok3d/` | the Block World game (Rust, OpenGL) |
 | `pintu/` | the renderer for the 3D door picture (Rust) |
 | `pasang/` | the two-language installer and uninstaller |
 | `panduan/` | the guides that get installed |

@@ -23,6 +23,14 @@ THINGS TO TRY
 - With more than one virtual desktop there is a door at the edge of the screen. Click it and one of them sneaks through.
   Add a desktop with Ctrl + Windows + D. Switch with Ctrl + Windows + arrow.
 
+BLOCK WORLD (3D game)
+- There is a folder with a portal at the right edge of the screen. Invite your characters in, or play alone.
+- Dig, build, craft, farm and survive the night. Three modes: Survival, Relaxed and Creative.
+- W A S D walk, mouse look, left click dig, right click place, Space jump, E bag, T friends, M map, Esc pause and mouse speed.
+- Ink machines: connect an Ink bottle, Step pad or Night petal through Ink lines to a Paper lantern, a door or a firecracker.
+- Menus and the bag also work with the arrow keys and Enter. In the bag, Space splits a stack.
+- It is an original game. Characters who join leave the desktop and come home when you close the game.
+
 SAFETY
 - No internet use, and it never starts by itself.
 - It only reads the position of windows, folder icons and the cursor, the brightness of your wallpaper, and the list of desktops.

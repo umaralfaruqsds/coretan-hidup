@@ -20,7 +20,7 @@ public partial class Tokoh {
     public void Segarkan() { Array.Clear(Rasa, 0, 5); }
     void AwaliRasa() { for (int i = 0; i < 5; i++) Rasa[i] = w.Acak(.05, .45); }
     void Tubuh() {
-        if (!w.Asal.AdaRumah) return; bool lelap = tidur > 0 || TidurDalam; for (int i = 0; i < 5; i++) { double n = naik[i] * (lelap ? i == 2 ? -14 : i > 2 ? 0 : .35 : i == 2 && Math.Abs(Vx) > 60 ? 2 : 1); Rasa[i] = Math.Max(0, Math.Min(1, Rasa[i] + n * dt)); }
+        if (!w.Asal.AdaRumah || IkutBalok) return; bool lelap = tidur > 0 || TidurDalam; for (int i = 0; i < 5; i++) { double n = naik[i] * (lelap ? i == 2 ? -14 : i > 2 ? 0 : .35 : i == 2 && Math.Abs(Vx) > 60 ? 2 : 1); Rasa[i] = Math.Max(0, Math.Min(1, Rasa[i] + n * dt)); }
         bool berteman = lelap || w.Tokohs.Any(t => t != this && !t.Dihapus && (DiRumah >= 0 ? t.DiRumah == DiRumah : t.DiRumah < 0 && Math.Abs(t.X - X) < 260 && Math.Abs(t.Y - Y) < 120)); sendiri = berteman ? 0 : sendiri + dt;
     }
     /// Perasaan sesaat karena sebuah kejadian; sesudahnya kembali mengikuti keadaan badan.

@@ -38,9 +38,12 @@ Kamu juga bisa membuat tokoh sendiri, paling banyak 40 sekaligus.
 - **Klik rumahnya** untuk masuk ke ruangan 3D. Yang tampak di dalam hanya tokoh yang sungguh sedang ada di sana.
 - **Ganti wallpaper.** Wallpaper gelap membuat mereka tidur, wallpaper terang membangunkan mereka.
 - **Klik pintu di tepi layar** untuk mengirim satu tokoh ke desktop virtual berikutnya. Tambah desktop dengan `Ctrl + Windows + D`.
+- **Main Dunia Balok**, game balok 3D rancangan sendiri. Klik portal di folder tepi kanan layar, lalu ajak tokohmu ikut menggali, membangun, merakit mesin tinta, dan bertahan malam.
 - **Buka Kertas Coretan**, aplikasi gambar tempat mereka bisa menginjak garis yang kamu buat dan membaca tulisanmu.
 
 ![Dua ruangan di dalam rumah 3D](docs/rumah-3d.png)
+
+![Mesin tinta menyalakan lampion di Dunia Balok](docs/dunia-balok.png)
 
 ## Keamanan dan privasi
 
@@ -48,7 +51,7 @@ Kamu juga bisa membuat tokoh sendiri, paling banyak 40 sekaligus.
 - Program **tidak menyala sendiri** saat komputer dihidupkan.
 - Yang dibaca hanya letak jendela, ikon folder, dan kursor, terang wallpaper, serta daftar desktop virtual. Nama dan isi berkas tidak dibaca, dan layarmu tidak dipotret.
 - Jendela, folder, dan desktopmu tidak dibuka, digeser, atau diubah.
-- Yang disimpan hanya tokoh, rumah, dan gambarmu, di folder program ini.
+- Yang disimpan hanya tokoh, rumah, gambar, dan dunia balokmu, di folder program ini.
 
 Kode sumbernya juga memuat sambungan AI ke Claude Code yang hanya dipakai di laptop pembuatnya. Di komputer lain bagian itu mati, dan tokoh orennya bernama Oren.
 
@@ -72,6 +75,7 @@ hasil/uji-layar.exe --uji hasil gambar   # juga: dunia, badan, oren, inggris, pi
 |---|---|
 | `*.cs` | tokoh, gerakan, rumah, pintu, dan Kertas Coretan (C#, WPF) |
 | `rumah3d/` | ruangan 3D (Rust, OpenGL) |
+| `balok3d/` | game Dunia Balok (Rust, OpenGL) |
 | `pintu/` | pembuat gambar pintu 3D (Rust) |
 | `pasang/` | pemasang dan pencopot dua bahasa |
 | `panduan/` | panduan yang ikut terpasang |

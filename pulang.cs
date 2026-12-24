@@ -1,13 +1,33 @@
 // Waktu, terang wallpaper, dan pintu rumah: siapa yang ada di dalam rumah selalu yang sungguh-sungguh masuk lewat pintunya.
 using System; using System.Collections; using System.Collections.Generic; using System.IO; using System.Linq; using System.Threading; using System.Windows; using System.Windows.Media; using System.Windows.Media.Imaging;
 
+/// Alat resmi Windows untuk menanyakan wallpaper tiap monitor. Hanya dipakai membaca.
+[System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("B92B56A9-8B55-4E14-9A89-0199BBB6F93B"), System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+interface IWallpaper {
+    void JanganDipakai(); [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string Gambar([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string monitor);
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string Monitor(uint ke); uint JumlahMonitor(); Win.RECT Letak([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string monitor);
+}
+[System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("C2CF3110-460E-4fc1-B9D0-8A1C0C9CC4BD")] class WallpaperWindows { }
+
 /// Seberapa terang wallpaper-nya: 0 hitam, 1 putih. Gambarnya hanya dirata-ratakan di komputer ini, tidak disimpan atau dikirim.
 public static class Langit {
-    public const double Batas = .40; static volatile string sidik = ""; static int sedang; static double terang = -1; static readonly object kunci = new object();
+    public const double Batas = .45; static volatile string sidik = ""; static int sedang; static double terang = -1; static readonly object kunci = new object();
+    /// Terang menurut mata. Rumus terang biasa menilai biru cerah hampir segelap malam, padahal mata melihatnya terang; jadi dirata-ratakan dengan warna terkuatnya.
+    public static double Nilai(double r, double g, double b) { return (.2126 * r + .7152 * g + .0722 * b + Math.Max(r, Math.Max(g, b))) / 2; }
+    /// Gambar di monitor utama, atau null. Salinan TranscodedWallpaper bisa basi kalau ada dua monitor, jadi Windows ditanya dulu.
+    static string DiMonitorUtama() {
+        try {
+            var w = (IWallpaper)new WallpaperWindows(); uint n = w.JumlahMonitor(); string g = null;
+            for (uint i = 0; i < n; i++) { try { var m = w.Monitor(i); var q = w.Letak(m); if (q.L <= 0 && q.T <= 0 && q.R > 0 && q.B > 0) g = w.Gambar(m); } catch (Exception) { } } // monitor yang sudah dicabut
+            return string.IsNullOrEmpty(g) || !File.Exists(g) ? null : g;
+        } catch (Exception) { return null; }
+    }
+    /// Pengguna memilih latar satu warna, bukan gambar. Catatan "WallPaper" yang kosong saja belum tentu berarti begitu.
+    static bool WarnaPolos() { using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers")) { var v = k == null ? null : k.GetValue("BackgroundType"); return v is int && (int)v == 1; } }
     /// -1 selama belum terukur.
     public static double Terang { get { lock (kunci) return terang; } }
     public static double Ukur(Stream s) {
-        var g = new BitmapImage(); g.BeginInit(); g.CacheOption = BitmapCacheOption.OnLoad; g.CreateOptions = BitmapCreateOptions.IgnoreColorProfile; g.DecodePixelWidth = 64; g.StreamSource = s; g.EndInit(); var f = new FormatConvertedBitmap(g, PixelFormats.Bgr32, null, 0); int l = f.PixelWidth, t = f.PixelHeight; var b = new byte[l * t * 4]; f.CopyPixels(b, l * 4, 0); double n = 0; for (int i = 0; i < b.Length; i += 4) n += .0722 * b[i] + .7152 * b[i + 1] + .2126 * b[i + 2]; return n / (l * t * 255.0);
+        var g = new BitmapImage(); g.BeginInit(); g.CacheOption = BitmapCacheOption.OnLoad; g.CreateOptions = BitmapCreateOptions.IgnoreColorProfile; g.DecodePixelWidth = 64; g.StreamSource = s; g.EndInit(); var f = new FormatConvertedBitmap(g, PixelFormats.Bgr32, null, 0); int l = f.PixelWidth, t = f.PixelHeight; var b = new byte[l * t * 4]; f.CopyPixels(b, l * 4, 0); double n = 0; for (int i = 0; i < b.Length; i += 4) n += Nilai(b[i + 2], b[i + 1], b[i]); return n / (l * t * 255.0);
     }
     /// Dipanggil berkala; gambarnya hanya dibaca ulang kalau wallpaper-nya berganti.
     public static void Periksa() {
@@ -16,8 +36,9 @@ public static class Langit {
             try {
                 string gambar, warna; using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop")) gambar = k == null ? "" : k.GetValue("WallPaper") as string ?? ""; using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Control Panel\Colors")) warna = k == null ? "" : k.GetValue("Background") as string ?? "";
                 var f = new FileInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\Themes\TranscodedWallpaper")); if (gambar.Length > 0 && !f.Exists && File.Exists(gambar)) f = new FileInfo(gambar); bool pakai = gambar.Length > 0 && f.Exists;
+                var utama = WarnaPolos() ? null : DiMonitorUtama(); if (utama != null) { var fu = new FileInfo(utama); var su = "utama " + fu.LastWriteTimeUtc.Ticks + "|" + fu.Length + "|" + utama; if (su == sidik) return; try { double u; using (var s = new FileStream(utama, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) u = Ukur(s); lock (kunci) terang = u; sidik = su; return; } catch (Exception) { } } // jenis gambarnya tidak dikenal: pakai salinan Windows
                 var baru = pakai ? f.LastWriteTimeUtc.Ticks + "|" + f.Length + "|" + gambar : "warna " + warna; if (baru == sidik) return; double n;
-                if (pakai) using (var s = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) n = Ukur(s); else { var c = warna.Split(' ').Select(x => { int v; return int.TryParse(x, out v) ? v : 0; }).ToArray(); n = c.Length == 3 ? (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255 : 0; }
+                if (pakai) using (var s = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) n = Ukur(s); else { var c = warna.Split(' ').Select(x => { int v; return int.TryParse(x, out v) ? v : 0; }).ToArray(); n = c.Length == 3 ? Nilai(c[0], c[1], c[2]) / 255 : 0; }
                 lock (kunci) terang = n; sidik = baru;
             } catch (Exception) { } finally { Interlocked.Exchange(ref sedang, 0); } // sedang ditulis Windows atau tidak terbaca: dicoba lagi nanti
         });
@@ -37,7 +58,7 @@ public partial class Dunia {
     public IEnumerable<Tokoh> Penghuni(int ke) { return Tokohs.Where(t => t.DiRumah == ke); }
     void UrusWaktu() { var t = DateTime.Now; if (t.Hour == jamLalu) return; bool awal = jamLalu < 0; jamLalu = t.Hour; if (awal || t.Minute > 1) return; var c = Tokohs.Where(x => x.Bebas && !x.Tertidur).ToList(); if (c.Count > 0) c[R.Next(c.Count)].Ucap("Sekarang " + Jam.Sebut(t) + "."); }
     /// Isi rumah untuk jendela 3D: apa adanya, tidak ditambah dan tidak dikurangi.
-    public string Laporan() { return "S " + (Malam ? 1 : 0) + string.Concat(Tokohs.Where(t => t.DiRumah >= 0 && !t.Dihapus).Select(t => ";" + t.Nomor + "," + Program.NamaAman(t.Nama) + "," + t.C.Warna.TrimStart('#') + "," + t.C.Hias + "," + t.DiRumah + "," + (t.MauKeluar ? 2 : t.Kegiatan > 0 ? t.Kegiatan : t.TidurDalam ? 1 : 0) + "," + t.Emosi)); }
+    public string Laporan() { return "S " + (Malam ? 1 : 0) + string.Concat(Tokohs.Where(t => t.DiRumah >= 0 && t.DiRumah < Rumah.Banyak && !t.Dihapus).Select(t => ";" + t.Nomor + "," + Program.NamaAman(t.Nama) + "," + t.C.Warna.TrimStart('#') + "," + t.C.Hias + "," + t.DiRumah + "," + (t.MauKeluar ? 2 : t.Kegiatan > 0 ? t.Kegiatan : t.TidurDalam ? 1 : 0) + "," + t.Emosi)); }
 }
 
 public partial class Tokoh {

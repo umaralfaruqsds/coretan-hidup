@@ -95,7 +95,7 @@ public partial class Dunia {
         Waktu += dt;
         KursorDiam = KursorV.Length > 25 ? 0 : KursorDiam + dt;
         foreach (var a in Tokohs.ToList()) a.Langkah(dt);
-        foreach (var b in Bendas.ToList()) { if (b is Bola) ((Bola)b).Langkah(this, dt); if (b is Tangga) ((Tangga)b).Langkah(dt); if (b is Balon) ((Balon)b).Langkah(dt); if (b is Peluru) ((Peluru)b).Langkah(this, dt); if (b is Cipratan) ((Cipratan)b).Langkah(dt); if (b is Barang) ((Barang)b).Langkah(this, dt); if (b is Rumah) ((Rumah)b).Langkah(dt); if (b is Asap) ((Asap)b).Langkah(dt); if (b is PintuDesktop) ((PintuDesktop)b).Langkah(dt); }
+        foreach (var b in Bendas.ToList()) { if (b is Bola) ((Bola)b).Langkah(this, dt); if (b is Tangga) ((Tangga)b).Langkah(dt); if (b is Balon) ((Balon)b).Langkah(dt); if (b is Peluru) ((Peluru)b).Langkah(this, dt); if (b is Cipratan) ((Cipratan)b).Langkah(dt); if (b is Barang) ((Barang)b).Langkah(this, dt); if (b is Rumah) ((Rumah)b).Langkah(dt); if (b is Asap) ((Asap)b).Langkah(dt); if (b is PintuDesktop) ((PintuDesktop)b).Langkah(dt); if (b is FolderPortal) ((FolderPortal)b).Langkah(dt); if (b is Sinar) ((Sinar)b).Langkah(dt); }
         UrusCuri(dt); UlangiPerintah(); UrusWaktu();
         Bendas.RemoveAll(b => b.Mati); Tokohs.RemoveAll(a => a.Mati);
     }
@@ -296,7 +296,7 @@ public partial class Tokoh : Benda {
                 bool siap = pesan == "folder" ? FolderTerjangkau() != null : Y > w.Lantai - 5;
                 if (!siap && Y < w.Lantai - 5 && cobaPesan++ < 5) { yield return Jalankan(new Langkah { Apa = "turun" }); if (Di != null && Y < w.Lantai - 5) { Y += 4; Di = null; } yield return null; continue; }
                 if (!siap && w.Tangga != null && cobaPesan++ < 25) { yield return Tunggu(1); continue; }
-                var suruhan = pesan; pesan = null; yield return suruhan == "folder" ? SembunyiFolder() : suruhan == "pulang" ? MasukKe(w.Rumahs[tujuan], false, 90) : Bangun(); yield return Tunggu(.05); continue;
+                var suruhan = pesan; pesan = null; yield return suruhan == "folder" ? SembunyiFolder() : suruhan == "balok" ? IkutMain() : suruhan == "pulang" ? MasukKe(w.Rumahs[tujuan], false, 90) : Bangun(); yield return Tunggu(.05); continue;
             }
             if (w.Bacaan != null && !w.Bacaan.Selesai && sudahBaca != w.Bacaan) { yield return Membaca(w.Bacaan); yield return Tunggu(.05); continue; }
             if (PerluTidur && w.Pencuri == null) { yield return TidurMalam(); yield return null; continue; }

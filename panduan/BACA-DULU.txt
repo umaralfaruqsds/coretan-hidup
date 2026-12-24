@@ -23,6 +23,14 @@ RUMAH
 - Mereka bisa lapar, haus, capek, kotor, dan bosan, lalu pulang untuk mengurusnya sendiri.
 - Wallpaper gelap: mereka tidur. Wallpaper terang: mereka bangun. Bisa diganti menjadi menurut jam lewat ikon dekat jam.
 
+DUNIA BALOK (game 3D)
+- Di tepi kanan layar ada folder berisi portal. "Ajak main" membawa tokohmu masuk, "Main sendiri" langsung bermain.
+- Gali, bangun, rakit alat, bertani, dan bertahan malam. Ada tiga mode: Bertahan, Santai, dan Kreatif.
+- W A S D jalan, mouse melihat, klik kiri gali, klik kanan pasang, Spasi lompat, E tas, T teman, M peta, Esc jeda dan kecepatan mouse.
+- Mesin tinta: sambungkan Botol tinta, Pijakan, atau Kelopak malam lewat Jalur tinta ke Lampion, pintu, atau mercon.
+- Menu dan tas juga bisa dipakai dengan panah dan Enter. Di tas, Spasi membagi dua.
+- Ini game rancangan sendiri. Tokoh yang ikut main hilang dari desktop, lalu pulang saat gamenya ditutup.
+
 PINTU ANTAR-DESKTOP
 - Kalau desktopmu lebih dari satu, ada pintu di tepi layar. Klik pintunya, dan satu tokoh menyusup ke desktop sebelah.
 - Menambah desktop: Ctrl + Windows + D. Pindah: Ctrl + Windows + panah.

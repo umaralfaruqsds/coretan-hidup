@@ -49,6 +49,6 @@ public partial class Program {
     static void UrusPijakan() {
         double t = jamProgram.Elapsed.TotalSeconds; var kini = baris.Kini; foreach (var d in baris.Semua) if (d != kini && d.Tokohs.Count > 0) d.PasangPlat(d.Pijak.Terakhir()); // jendela di desktop lain dianggap tetap di tempatnya
         List<Rect> depan; bool layarPenuh; if (t - kembali < .6) { kini.PasangPlat(kini.Pijak.Terakhir()); return; } var p = Baca(out depan, out layarPenuh); if (!kini.Pijak.Terima(p, t)) { kini.PasangPlat(kini.Pijak.Terakhir()); return; }
-        penuh = layarPenuh; foreach (var r in kini.Rumahs) r.Halangi(depan); foreach (var q in kini.Bendas.OfType<PintuDesktop>()) q.Halangi(depan); kini.PasangPlat(p);
+        penuh = layarPenuh; foreach (var r in kini.Rumahs) r.Halangi(depan); foreach (var q in kini.Bendas.OfType<PintuDesktop>()) q.Halangi(depan); foreach (var q in kini.Bendas.OfType<FolderPortal>()) q.Halangi(depan); kini.PasangPlat(p);
     }
 }

@@ -5,11 +5,11 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 [assembly: AssemblyTitle("Coretan Hidup Setup")] [assembly: AssemblyProduct("Coretan Hidup")] [assembly: AssemblyVersion(Pasang.Versi + ".0")] [assembly: AssemblyFileVersion(Pasang.Versi + ".0")]
 
 static class Pasang {
-    public const string Versi = "1.1.0", Nama = "Coretan Hidup", Kunci = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CoretanHidup", KunciBahasa = @"Software\CoretanHidup", Acara = "Local\\CoretanHidup-tutup";
+    public const string Versi = "1.3.0", Nama = "Coretan Hidup", Kunci = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CoretanHidup", KunciBahasa = @"Software\CoretanHidup", Acara = "Local\\CoretanHidup-tutup";
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Nama);
-    static readonly string[] program = { "CoretanHidup.exe", "KertasCoretan.exe", "Rumah3D.exe", "Copot.exe" }, bacaan = { "BACA-DULU.txt", "READ-ME-FIRST.txt", "LISENSI-PIHAK-KETIGA.txt" };
+    static readonly string[] program = { "CoretanHidup.exe", "KertasCoretan.exe", "Rumah3D.exe", "DuniaBalok.exe", "Copot.exe" }, bacaan = { "BACA-DULU.txt", "READ-ME-FIRST.txt", "LISENSI-PIHAK-KETIGA.txt" };
     /// Yang dibuat pengguna. Tidak pernah dihapus kecuali ia memintanya saat mencopot.
-    static readonly string[] buatan = { "tokoh.txt", "rumah.txt", "kertas-terakhir.dat", "tanpa-rumah.txt", "tanpa-jahil.txt", "tanpa-ai.txt", "tanpa-gerak-sendiri.txt", "tidur-ikut-jam.txt" };
+    static readonly string[] buatan = { "tokoh.txt", "rumah.txt", "kertas-terakhir.dat", "tanpa-rumah.txt", "tanpa-jahil.txt", "tanpa-ai.txt", "tanpa-gerak-sendiri.txt", "tidur-ikut-jam.txt", "tanpa-portal.txt", @"dunia-balok\tanpa-suara.txt", @"dunia-balok\tanpa-musik.txt", @"dunia-balok\kecepatan-mouse.txt", @"dunia-balok\dunia-1.dat", @"dunia-balok\dunia-1.lama", @"dunia-balok\dunia-2.dat", @"dunia-balok\dunia-2.lama", @"dunia-balok\dunia-3.dat", @"dunia-balok\dunia-3.lama" };
     static string IkonDesktop { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Nama + ".lnk"); } } static string IkonMenu { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Nama + ".lnk"); } }
     static Stream Isi(string n) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(n); }
     public static bool AdaIsi { get { using (var s = Isi(program[0])) return s != null; } }
@@ -24,7 +24,7 @@ static class Pasang {
     static int Coba(Action a) { try { a(); return 0; } catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; } }
 
     /// Menutup program yang terpasang (bukan salinan di folder lain), dengan cara yang membuatnya sempat menyimpan.
-    static List<Process> Berjalan() { var h = new List<Process>(); foreach (var n in new[] { "CoretanHidup", "KertasCoretan", "Rumah3D" }) foreach (var p in Process.GetProcessesByName(n)) { bool milik = false; try { milik = p.MainModule.FileName.StartsWith(Folder + "\\", StringComparison.OrdinalIgnoreCase); } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } if (milik) h.Add(p); } return h; }
+    static List<Process> Berjalan() { var h = new List<Process>(); foreach (var n in new[] { "CoretanHidup", "KertasCoretan", "Rumah3D", "DuniaBalok" }) foreach (var p in Process.GetProcessesByName(n)) { bool milik = false; try { milik = p.MainModule.FileName.StartsWith(Folder + "\\", StringComparison.OrdinalIgnoreCase); } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } if (milik) h.Add(p); } return h; }
     static void Tutup() {
         var s = Stopwatch.StartNew(); while (s.Elapsed.TotalSeconds < 15) {
             var ada = Berjalan(); if (ada.Count == 0) return; EventWaitHandle e; if (ada.Any(p => p.ProcessName == "CoretanHidup") && EventWaitHandle.TryOpenExisting(Acara, out e)) { e.Set(); e.Dispose(); }
@@ -46,6 +46,7 @@ static class Pasang {
     /// Hanya menghapus berkas yang namanya dikenal. Foldernya dihapus kalau sudah kosong.
     public static void Mencopot(bool hapusBuatan, Action<double> maju) {
         Tutup(); maju(.4); foreach (var f in program.Concat(bacaan)) Buang(Path.Combine(Folder, f)); if (hapusBuatan) foreach (var f in buatan) Buang(Path.Combine(Folder, f)); maju(.7); Buang(IkonDesktop); Buang(IkonMenu); Registry.CurrentUser.DeleteSubKeyTree(Kunci, false); using (var k = Registry.CurrentUser.OpenSubKey(KunciBahasa, true)) if (k != null) k.DeleteValue("Bahasa", false);
+        var db = Path.Combine(Folder, "dunia-balok"); if (Directory.Exists(db) && !Directory.EnumerateFileSystemEntries(db).Any()) Directory.Delete(db);
         if (Directory.Exists(Folder) && !Directory.EnumerateFileSystemEntries(Folder).Any()) Directory.Delete(Folder); maju(1);
     }
     public static void Buka() { Process.Start(new ProcessStartInfo(Path.Combine(Folder, program[0])) { WorkingDirectory = Folder, UseShellExecute = false }); }

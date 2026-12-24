@@ -1,4 +1,4 @@
-Rumah3D.exe memakai pustaka sumber terbuka berikut. / Rumah3D.exe uses these open-source libraries.
+Rumah3D.exe dan DuniaBalok.exe memakai pustaka sumber terbuka berikut. / Rumah3D.exe and DuniaBalok.exe use these open-source libraries.
 Pustaka standar Rust: MIT atau Apache-2.0, https://www.rust-lang.org / Rust standard library: MIT or Apache-2.0
 
 ==== glam-0.29.3 (MIT)

@@ -79,7 +79,7 @@ public partial class Tokoh {
     /// Apakah sekarang waktunya ke desktop lain? Kebutuhan badan dan malam selalu berarti pulang.
     bool MauPindah() {
         if (w.Baris == null) return false; int ke = w.Ke; bool adaRumah = w.Asal.AdaRumah && w.Asal.Rumahs.Any(r => r.BisaDimasuki);
-        if (ke > 0 && (pesan == "pulang" || pesan == "rumah" || paksa >= 0 || (w.Waktu > tiba + 20 && ((adaRumah && Perlu(.75) >= 0) || w.Waktu > pulangPada || (PerluTidur && w.Waktu > terjaga))))) { sasaran = 0; diundang = false; }
+        if (ke > 0 && (pesan == "pulang" || pesan == "rumah" || pesan == "balok" || paksa >= 0 || (w.Waktu > tiba + 20 && ((adaRumah && Perlu(.75) >= 0) || w.Waktu > pulangPada || (PerluTidur && w.Waktu > terjaga))))) { sasaran = 0; diundang = false; }
         if (sasaran >= w.Baris.Semua.Count) sasaran = w.Baris.Semua.Count - 1; if (sasaran == ke) sasaran = -1; return sasaran >= 0;
     }
     /// Kadang-kadang menyusup sendiri: lebih suka ke desktop yang sedang dilihat pengguna. Paling banyak dua yang merantau, yang lain tetap di rumah.

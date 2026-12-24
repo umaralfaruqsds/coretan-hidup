@@ -4,7 +4,7 @@ using System.Reflection; using Microsoft.Win32;
 [assembly: AssemblyTitle("Coretan Hidup")] [assembly: AssemblyProduct("Coretan Hidup")] [assembly: AssemblyDescription("Orang-orangan garis yang hidup di layar Windows")] [assembly: AssemblyVersion(Milik.Versi + ".0")] [assembly: AssemblyFileVersion(Milik.Versi + ".0")]
 
 public static class Milik {
-    public const string Versi = "1.1.0";
+    public const string Versi = "1.3.0";
     /// Penandanya satu angka di catatan Windows milik pengguna ini: HKCU\Software\CoretanHidup, Claude = 1. Tidak ada penanda = Oren, tanpa AI.
     public static bool Claude = Baca();
     public static string Oren { get { return Claude ? "Claude" : "Oren"; } }
