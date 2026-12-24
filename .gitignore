@@ -1,0 +1,16 @@
+# hasil bangun
+*.exe
+rilis/
+hasil/
+target/
+.buat-cs.sh
+# milik pengguna, tidak pernah diunggah
+tokoh.txt
+rumah.txt
+kertas-terakhir.dat
+kata-claude.txt
+tanpa-*.txt
+tidur-ikut-jam.txt
+# hanya untuk laptop pembuatnya
+/BACA-DULU.txt
+Ngobrol dengan Claude.cmd

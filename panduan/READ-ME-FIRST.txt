@@ -1,0 +1,38 @@
+CORETAN HIDUP ("Living Doodles")
+Five stick figures that live on your Windows screen. The program itself is in Indonesian; this page explains the menu.
+
+START       Click the Coretan Hidup icon on the desktop or in the Start menu.
+CLOSE       Click the same icon again, or right-click any character and choose "Tutup Coretan Hidup".
+UNINSTALL   Windows Settings > Apps > Coretan Hidup > Uninstall.
+
+THE GANG
+Oren (orange, the helper with a pencil), Saga (red, playful), Daun (green, the jumper), Nila (purple, caring), Kunyit (yellow, football fan).
+
+MENU WORDS
+Masuk rumah 3D            enter the 3D house
+Bagaimana kabarmu?        how are you?
+Suruh pulang untuk...     send home to: Makan (eat), Minum (drink), Tidur sebentar (nap), Mandi (bathe)
+Semua bangun rumah        everyone builds the houses
+Sembunyi di folder        hide in a folder icon
+Menyusup ke...            sneak to another desktop
+Bikin tokoh baru...       make a new character
+Buka Kertas Coretan       open the drawing app
+Hapus <name>              delete that character
+Tutup Coretan Hidup       close the program
+In the tray menu: Bangunkan semua (wake everyone), Jeda (pause), Tutup (close).
+
+THINGS TO TRY
+- Drag a character and throw it. Click the ball to kick it.
+- Click a house to go inside. W A S D walk, E use, Q drink or phone, Tab switch character, 1 to 5 change house, Esc leave.
+- Houses stand behind your windows. Can't see them? Minimise a window.
+- A dark wallpaper sends them to bed. A bright one wakes them up.
+- With more than one virtual desktop there is a door at the edge of the screen. Click it and one of them sneaks through.
+  Add a desktop with Ctrl + Windows + D. Switch with Ctrl + Windows + arrow.
+
+SAFETY
+- No internet use, and it never starts by itself.
+- It only reads the position of windows, folder icons and the cursor, the brightness of your wallpaper, and the list of desktops.
+  Never names, file contents or pictures of your screen.
+- It never opens, moves or changes your windows, folders or desktops.
+- It only saves your own characters, houses and drawings, in its own folder.
+- Their feelings are calculated by the program. They are not real feelings.

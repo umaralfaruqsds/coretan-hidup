@@ -1,0 +1,40 @@
+// Tes: di komputer lain tokoh orennya bernama Oren dan AI tidak pernah dipanggil. Juga pembuat ikon dan gambar untuk halaman GitHub.
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using System.Windows; using System.Windows.Controls; using System.Windows.Media; using System.Windows.Media.Imaging;
+static partial class Uji {
+    static int TesOren(string folder) {
+        int salah = 0; Action<bool, string> cek = (b, s) => { Console.WriteLine((b ? "ok " : "SALAH: ") + s); if (!b) salah++; }; int panggil = 0; Otak.Palsu = p => { panggil++; return ""; };
+        Milik.Claude = false; var w = Buat(3); w.Menganggur = 1; w.PilihRumah(true); cek(string.Join(",", w.Tokohs.Select(t => t.Nama)) == "Oren,Saga,Daun,Nila,Kunyit", "gengnya: " + string.Join(", ", w.Tokohs.Select(t => t.Nama))); cek(w.Rumahs[0].Pemilik == "Oren", "rumah pertama milik " + w.Rumahs[0].Pemilik);
+        var kata = new HashSet<string>(); for (int i = 0; i < 60 * 300; i++) { double t = i / 60.0; Gerak(w, t, 1 / 60.0); if (i % 4 == 0) w.PasangPlat(Plats(t)); w.Langkah(1 / 60.0); if (i % 900 == 0) w.Tokohs[0].Suruh(w.Tokohs[0].Lambai()); foreach (var b in w.Bendas.OfType<Balon>()) kata.Add(IsiBalon(b)); } cek(kata.Count > 15 && !kata.Any(k => k.Contains("Claude")), "5 menit, " + kata.Count + " ucapan berbeda, tidak ada yang menyebut Claude"); cek(w.Rumahs[0].Selesai, "rumah Oren jadi"); cek(w.Claude != null && w.Claude.Nama == "Oren", "si oren tetap punya perannya");
+        cek(!new Otak(false).Tanya("halo", "", null), "otak menolak bertanya"); try { typeof(Otak).GetMethod("Panggil", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(new Otak(false), new object[] { "halo", null }); cek(false, "pemanggil AI terkunci"); } catch (TargetInvocationException e) { cek(e.InnerException is InvalidOperationException, "pemanggil AI terkunci"); }
+        var d = Path.Combine(folder, "kertas-oren"); Directory.CreateDirectory(d); new Application(); var k2 = new Kertas(Ciri.Geng(), d); cek(!k2.AI && !k2.Mandiri && k2.Tanya("halo") != null, "di kertas AI mati"); var centang = Cari<CheckBox>(k2).Where(c => c.Visibility == Visibility.Visible).Select(c => c.Content as string).ToList(); cek(centang.Count > 0 && !centang.Any(c => c.Contains("AI") || c.Contains("Gerak sendiri")), "centang yang tampak: " + string.Join(", ", centang)); k2.AI = k2.Mandiri = true; for (int i = 0; i < 1200; i++) k2.Detak(.05); k2.Tulis("Oren, gambarkan rumah", new Point(300, 100)); for (int i = 0; i < 500; i++) k2.Detak(.05); cek(panggil == 0, "AI dipaksa menyala pun tidak memanggil apa pun"); k2.Close();
+        cek(Milik.Sesuaikan(Ciri.Baca("Claude|#f07a2e|5|4|1|0")).Nama == "Oren", "simpanan dari laptop pembuat: jadi Oren"); Milik.Claude = true; cek(Ciri.Geng()[0].Nama == "Claude" && Buat(1).Tokohs[0].Nama == "Claude" && Milik.Sesuaikan(Ciri.Baca("Oren|#f07a2e|5|4|1|0")).Nama == "Claude", "di laptop pembuatnya: tetap Claude"); Otak.Palsu = null;
+        return salah;
+    }
+    static int Pajangan(string folder) { Milik.Claude = false; Ikon(Path.Combine(folder, "ikon.ico"), Path.Combine(folder, "ikon.png")); Etalase(folder); return 0; }
+    static string IsiBalon(Balon b) { return string.Join(" ", typeof(Balon).GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(f => f.FieldType == typeof(string)).Select(f => f.GetValue(b) as string)) + string.Join(" ", typeof(Balon).GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(f => f.FieldType == typeof(FormattedText)).Select(f => f.GetValue(b) as FormattedText).Where(t => t != null).Select(t => t.Text)); }
+    static IEnumerable<T> Cari<T>(DependencyObject o) where T : class { foreach (var x in LogicalTreeHelper.GetChildren(o)) { var t = x as T; if (t != null) yield return t; var q = x as DependencyObject; if (q != null) foreach (var y in Cari<T>(q)) yield return y; } }
+    static void Simpan(string f, Visual v, int l, int t) { var r = new RenderTargetBitmap(l, t, 96, 96, PixelFormats.Pbgra32); r.Render(v); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(r)); using (var s = File.Create(f)) e.Save(s); }
+
+    // ---------- ikon ----------
+    /// Orang garis oren yang melambai, di atas kotak hijau tua. Digambar ulang untuk tiap ukuran supaya yang kecil tetap jelas.
+    static DrawingVisual GambarIkon(int n) {
+        var v = new DrawingVisual(); double k = n / 64.0, tebal = n <= 24 ? 8.5 : n <= 48 ? 7.4 : 6.6; using (var c = v.RenderOpen()) {
+            c.PushTransform(new ScaleTransform(k, k)); c.DrawRoundedRectangle(Benda.Warna("#155e63"), null, new Rect(1, 1, 62, 62), 14, 14); if (n > 24) c.DrawLine(Benda.Pena("#f4efe2", 3), new Point(12, 56), new Point(52, 56));
+            var garis = new[] { new[] { new Point(22, 54), new Point(27, 45), new Point(31, 38) }, new[] { new Point(42, 54), new Point(37, 46), new Point(31, 38) }, new[] { new Point(31, 38), new Point(32, 24) }, new[] { new Point(32, 26), new Point(23, 31), new Point(19, 38) }, new[] { new Point(32, 26), new Point(42, 25), new Point(49, 14) } };
+            if (n > 24) { foreach (var g in garis) Benda.Garis(c, Benda.Pena("#20242b", tebal + 4), g); c.DrawEllipse(Benda.Warna("#20242b"), null, new Point(32, 16), 11.5, 11.5); }
+            foreach (var g in garis) Benda.Garis(c, Benda.Pena("#ff8a2b", tebal), g); c.DrawEllipse(Benda.Warna("#ff8a2b"), null, new Point(32, 16), n <= 24 ? 10.5 : 9.5, n <= 24 ? 10.5 : 9.5);
+            if (n >= 32) foreach (var x in new[] { 29.5, 36.5 }) c.DrawEllipse(Benda.Warna("#20242b"), null, new Point(x, 15.5), 1.7, 2.5); c.Pop(); } return v;
+    }
+    static void Ikon(string ico, string png) {
+        var ukuran = new[] { 16, 20, 24, 32, 40, 48, 64, 128, 256 }; var isi = new List<byte[]>(); foreach (var n in ukuran) { var f = Path.GetTempFileName(); Simpan(f, GambarIkon(n), n, n); isi.Add(File.ReadAllBytes(f)); File.Delete(f); }
+        using (var b = new BinaryWriter(File.Create(ico))) { b.Write((short)0); b.Write((short)1); b.Write((short)ukuran.Length); int di = 6 + 16 * ukuran.Length; for (int i = 0; i < ukuran.Length; i++) { b.Write((byte)(ukuran[i] % 256)); b.Write((byte)(ukuran[i] % 256)); b.Write((short)0); b.Write((short)1); b.Write((short)32); b.Write(isi[i].Length); b.Write(di); di += isi[i].Length; } foreach (var x in isi) b.Write(x); }
+        var v = new DrawingVisual(); using (var c = v.RenderOpen()) { c.DrawRectangle(Benda.Warna("#e8edf0"), null, new Rect(0, 0, 640, 280)); double x = 12; foreach (var n in new[] { 256, 128, 64, 48, 32, 24, 16 }) { c.PushTransform(new TranslateTransform(x, 12)); c.DrawDrawing(GambarIkon(n).Drawing); c.Pop(); x += n + 8; } } Simpan(png, v, 640, 280);
+    }
+
+    // ---------- gambar halaman GitHub ----------
+    static void Etalase(string folder) {
+        const int L = 1280, T = 520, Geser = 200; Action<string, Dunia, double> potret = (f, w, x0) => { var v = new DrawingVisual(); using (var c = v.RenderOpen()) { c.DrawRectangle(new LinearGradientBrush(Color.FromRgb(120, 186, 214), Color.FromRgb(226, 238, 232), 90), null, new Rect(0, 0, L, T)); c.PushTransform(new TranslateTransform(-x0, -Geser)); foreach (var b in w.Bendas) b.Gambar(c); foreach (var a in w.Tokohs) a.Gambar(c); c.DrawRectangle(Benda.Warna("#1d2430"), null, new Rect(0, 680, 1280, 60)); c.Pop(); } Simpan(f, v, L, T); };
+        var m = Buat(12); m.Tenang = true; m.Menganggur = 1; m.PasangPlat(new List<Plat>()); m.PilihRumah(true); foreach (var r in m.Rumahs) r.Baca(new string('1', r.Jumlah)); var B = new Barisan(m); B.Susun(new[] { Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid() }); B.JedaNyusup = 1e9; int n = 0; foreach (var o in m.Tokohs) o.Segarkan();
+        for (int i = 0; i < 60 * 240 && n < 6; i++) { B.Langkah(1 / 60.0); if (i > 600 && i % 240 == 0 && m.Tokohs.All(o => o.DiRumah < 0 && o.Di != null) && m.Bendas.OfType<Balon>().Any()) { potret(folder + "/etalase" + n++ + ".png", m, 0); } if (i % 1200 == 0) foreach (var o in m.Tokohs) o.Segarkan(); }
+    }
+}

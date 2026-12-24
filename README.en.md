@@ -1,0 +1,81 @@
+[Bahasa Indonesia](README.md) · **English**
+
+# Coretan Hidup ("Living Doodles")
+
+Five stick figures that live on your Windows screen. They walk on the taskbar and on your windows, build block houses, chat, eat, bathe, sleep, and sneak to the next desktop through a door.
+
+![Five block houses, five stick figures and a door to Desktop 2](docs/desktop.png)
+
+## Install
+
+1. Download `CoretanHidup-Setup.exe` from the [Releases](../../releases/latest) page.
+2. Open it, choose **Bahasa Indonesia** or **English**, then press **Install**.
+3. Click the **Coretan Hidup** icon on your desktop. Click it again to close the program.
+
+Requires 64-bit Windows 10 or 11. No administrator rights needed.
+
+Windows may show "Windows protected your PC" because the program does not have a paid code-signing certificate yet. Make sure you downloaded it from this page. If in doubt, compare the file's SHA-256 with the one on the release page, or don't install it.
+
+To uninstall: **Settings > Apps > Coretan Hidup > Uninstall**. Characters and drawings you made are kept unless you choose to delete them.
+
+![The installer window in English](docs/pasang-en.png)
+
+## The characters
+
+| Name | Colour | Personality |
+|---|---|---|
+| Oren | orange | the helper, carries a pencil |
+| Saga | red | playful |
+| Daun | green | loves to jump |
+| Nila | purple | caring |
+| Kunyit | yellow | good at football |
+
+You can also make your own, up to 40 at once.
+
+## Things to try
+
+- **Drag and throw** a character, or right-click one to see every option.
+- **Click a house** to enter its 3D room. You only see characters who are really in there.
+- **Change your wallpaper.** A dark one sends them to bed, a bright one wakes them up.
+- **Click the door at the edge of the screen** to send one of them to the next virtual desktop. Add a desktop with `Ctrl + Windows + D`.
+- **Open Kertas Coretan**, a drawing app where they can stand on the lines you draw and read what you write.
+
+![Two rooms inside the 3D houses](docs/rumah-3d.png)
+
+## Safety and privacy
+
+- The installed program **does not use the internet**.
+- It **never starts by itself** when the computer starts.
+- It only reads the position of windows, folder icons and the cursor, the brightness of your wallpaper, and the list of virtual desktops. It does not read file names or contents, and it does not take pictures of your screen.
+- It does not open, move or change your windows, folders or desktops.
+- It only saves your characters, houses and drawings, in its own folder.
+
+The source code also contains an AI link to Claude Code that is only used on the author's laptop. On any other computer that part is off, and the orange character is called Oren.
+
+## Good to know
+
+- The characters and menus are in Indonesian. The installer and the guide come in both languages, and the guide explains the menu words.
+- It uses about 10–17% of the processor on the author's laptop. If it feels heavy, delete a few characters.
+- With more than one monitor, they stay on the main one.
+
+## Build it yourself
+
+You need Windows, Git Bash and [Rust](https://www.rust-lang.org) with the GNU toolchain. The C# compiler already ships with Windows.
+
+```sh
+sh rilis.sh        # makes rilis/CoretanHidup-Setup.exe
+sh buat.sh hasil   # builds the program and its test tools into the folder hasil (the folder must exist)
+hasil/uji-layar.exe --uji hasil gambar   # also: dunia, badan, oren, pintu1, pintu2, pintu3
+```
+
+| Part | Contents |
+|---|---|
+| `*.cs` | characters, movement, houses, doors and the drawing app (C#, WPF) |
+| `rumah3d/` | the 3D rooms (Rust, OpenGL) |
+| `pintu/` | the renderer for the 3D door picture (Rust) |
+| `pasang/` | the two-language installer and uninstaller |
+| `panduan/` | the guides that get installed |
+
+## Copyright
+
+The characters, houses, rooms and door are original designs. This project is not affiliated with any animator or game. There is no open-source licence yet, so please ask before reusing the code or pictures. Third-party libraries are listed in [LISENSI-PIHAK-KETIGA.txt](panduan/LISENSI-PIHAK-KETIGA.txt).

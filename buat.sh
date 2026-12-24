@@ -1,0 +1,14 @@
+#!/bin/sh
+# Membangun CoretanHidup.exe dan KertasCoretan.exe dengan penyusun C# bawaan Windows; tidak ada yang perlu dipasang.
+# Pakai: sh buat.sh            membangun keduanya
+#        sh buat.sh <folder>   membangun keduanya ke folder lain, plus versi ujinya
+cd "$(dirname "$0")" || exit 1
+N=/c/Windows/Microsoft.NET/Framework64/v4.0.30319; W="$(cygpath -m $N/WPF)"; ke="${1:-.}"
+opsi="-nologo -nowarn:618,436 -optimize+ -platform:x64 -r:$W/PresentationFramework.dll -r:$W/PresentationCore.dll -r:$W/WindowsBase.dll -r:$W/UIAutomationTypes.dll -r:System.Xaml.dll -r:System.Web.Extensions.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll -res:pintu/pintu.png,pintu.png -win32icon:pasang/ikon.ico"
+semua="pemilik.cs dunia.cs gerak.cs balok.cs folder.cs pulang.cs rasa.cs desktop.cs pintu.cs senjata.cs otak.cs panel.cs layar.cs tinta.cs kertas.cs uji-kertas.cs uji-pintu.cs uji-oren.cs"
+bangun() { "$N/csc.exe" $opsi "-target:$1" "-main:$2" "-out:$ke/$3" $semua & }
+bangun winexe Program CoretanHidup.exe; bangun winexe KertasProgram KertasCoretan.exe
+[ -n "$1" ] && { bangun exe Program uji-layar.exe; bangun exe KertasProgram uji-kertas.exe; }
+# Rumah 3D ditulis dengan Rust. Tanpa Rust, bagian ini dilewati dan Rumah3D.exe yang lama tetap dipakai.
+C="$HOME/.cargo/bin/cargo.exe"; [ -x "$C" ] && { T="$(cygpath -m "$LOCALAPPDATA/CoretanHidup-bangun")"; (cd rumah3d && PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$T" RUSTFLAGS="--remap-path-prefix=$(cygpath -w "$HOME")=~" "$C" build --release --quiet) && cp "$T/release/rumah3d.exe" "$ke/Rumah3D.exe"; } &
+wait

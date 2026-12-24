@@ -1,0 +1,35 @@
+CORETAN HIDUP
+Lima orang garis yang hidup di layar Windows-mu.
+
+MEMANGGIL   Klik ikon Coretan Hidup di desktop atau di menu Start.
+MENUTUP     Klik ikon yang sama sekali lagi, atau klik kanan salah satu tokoh, lalu "Tutup Coretan Hidup".
+MENCOPOT    Setelan Windows > Aplikasi > Coretan Hidup > Copot.
+
+GENG LIMA
+Oren (penolong, membawa pensil), Saga (jenaka), Daun (pelompat), Nila (penyayang), Kunyit (jago bola).
+
+BERMAIN
+- Klik kanan tokoh untuk melihat semua pilihan. Klik kanan ikon kecil di dekat jam untuk menyuruh semuanya sekaligus.
+- Seret tokoh dengan mouse, lalu lempar. Klik bola untuk menendangnya.
+- "Bikin tokoh baru..." untuk membuat tokohmu sendiri: nama, warna, sifat, dan hiasan. Paling banyak 40 tokoh.
+- "Buka Kertas Coretan" untuk menggambar. Garis datar bisa mereka injak. Pakai alat Teks, tulis "tos" atau "bola", lalu Enter.
+
+RUMAH
+- Mereka membangun lima rumah balok di belakang jendelamu. Tidak kelihatan? Kecilkan jendelanya.
+- Klik rumahnya untuk masuk ke dalam rumah 3D. Yang tampak di dalam hanya tokoh yang sungguh sedang ada di sana.
+- Di dalam: W A S D jalan, E pakai, Q minum atau HP, Tab ganti tokoh, 1 sampai 5 pindah rumah, Esc keluar.
+- Mereka bisa lapar, haus, capek, kotor, dan bosan, lalu pulang untuk mengurusnya sendiri.
+- Wallpaper gelap: mereka tidur. Wallpaper terang: mereka bangun. Bisa diganti menjadi menurut jam lewat ikon dekat jam.
+
+PINTU ANTAR-DESKTOP
+- Kalau desktopmu lebih dari satu, ada pintu di tepi layar. Klik pintunya, dan satu tokoh menyusup ke desktop sebelah.
+- Menambah desktop: Ctrl + Windows + D. Pindah: Ctrl + Windows + panah.
+
+KEAMANAN
+- Program ini tidak memakai internet dan tidak menyala sendiri saat komputer dihidupkan.
+- Yang dibaca hanya letak jendela, ikon folder, dan kursor, terang wallpaper, serta daftar desktop. Bukan nama, isi berkas, atau gambar layarmu.
+- Jendela, folder, dan desktopmu tidak pernah dibuka, digeser, atau diubah.
+- Yang disimpan hanya tokoh, rumah, dan gambarmu sendiri, di folder program ini.
+- Perasaan mereka hitungan program, bukan perasaan sungguhan.
+
+Terasa berat? Hapus beberapa tokoh, atau klik kanan ikon dekat jam lalu "Jeda".
