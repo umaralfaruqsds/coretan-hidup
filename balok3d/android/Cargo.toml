@@ -1,0 +1,27 @@
+[package]
+name = "dunia-balok-android"
+version = "0.1.0"
+edition = "2021"
+
+# Permainannya sama dengan versi Windows: berkasnya diambil dari ../src. Yang khusus Android hanya sentuhan, huruf, dan jendelanya.
+[lib]
+name = "duniabalok"
+crate-type = ["cdylib"]
+
+[features]
+# hanya untuk menguji di emulator: memotret layar dari dalam permainan
+uji = []
+
+[dependencies]
+glam = "0.29"
+glow = "0.16"
+fontdue = "0.9"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

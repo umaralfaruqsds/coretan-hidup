@@ -1,5 +1,5 @@
 //! Suara: semua bunyi dan lagunya dihitung di sini, lalu dicampur dan dikirim ke pengeras suara.
-use crate::{barang::*, permainan::Bunyi}; use std::sync::{Arc, Mutex}; use windows_sys::Win32::Media::Audio::*;
+use crate::{barang::*, permainan::Bunyi}; use std::sync::{Arc, Mutex}; 
 const S: f32 = 32000.0; const N: usize = 960;
 struct Main_ { bunyi: Vec<(Arc<Vec<f32>>, usize, f32)>, hidup: bool, lagu: bool }
 #[derive(Clone)] pub struct Suara { m: Arc<Mutex<Main_>>, pustaka: Arc<Vec<Arc<Vec<f32>>>> }
@@ -18,19 +18,38 @@ fn pustaka() -> Vec<Vec<f32>> { vec![
     sambung(vec![(0.0, desir(3.0)), (0.0, lonceng(294.0, 2.4, 0.1)), (0.9, lonceng(440.0, 2.2, 0.1)), (1.5, lonceng(587.0, 2.0, 0.1))]) // melewati gerbang
 ] }
 fn bahan(id: u8) -> usize { if pohon(id) || matches!(id, PAPAN | MEJA | PETI | PINTU | PINTU_ATAS | PINTU_BUKA | PINTU_BUKA_ATAS | TANGGA | PELANTAR | OBOR) { 0 } else if matches!(id, TANAH | RUMPUT | SALJU | LADANG | PASIR | WOL | KASUR | KASUR2 | MERCON) { 2 } else if daun(id) || tanaman(id) || id == KAKTUS { 3 } else { 1 } }
+/// Mencampur bunyi yang sedang berjalan dan petikan lagunya, satu potong demi satu potong.
+struct Pencampur { m: Arc<Mutex<Main_>>, r: u32, lagu: f32, ke: i32, sisa: i32, petik: Vec<(Arc<Vec<f32>>, usize, f32)>, dawai: Vec<Option<Arc<Vec<f32>>>> }
+impl Pencampur {
+    fn baru(m: Arc<Mutex<Main_>>) -> Self { Pencampur { m, r: 991, lagu: 3.0, ke: 3, sisa: 9, petik: vec![], dawai: vec![None; 8] } }
+    fn isi(&mut self, keluar: &mut [i16]) {
+        let nada = [220.0f32, 261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3]; let mut c = [0.0f32; N]; let Pencampur { m, r, lagu, ke, sisa, petik, dawai } = self;
+        { let mut q = m.lock().unwrap(); let hidup = q.hidup; if q.lagu { *lagu -= N as f32 / S; if *lagu <= 0.0 { if *sisa == 0 { *sisa = 7 + (desis(r).abs() * 9.0) as i32; *lagu = 12.0 + desis(r).abs() * 16.0; } else { *sisa -= 1; *lagu = [0.45, 0.9, 0.9, 1.35][(desis(r).abs() * 3.99) as usize]; *ke = (*ke + (desis(r) * 2.9) as i32).clamp(0, 7); let n = *ke as usize; let v = dawai[n].get_or_insert_with(|| Arc::new(lonceng(nada[n], 2.4, 0.075))).clone(); petik.push((v, 0, 1.0)); } } } else { petik.clear(); }
+          for daftar in [&mut q.bunyi, petik] { daftar.retain_mut(|b| { if hidup { for (k, x) in c.iter_mut().enumerate() { if let Some(v) = b.0.get(b.1 + k) { *x += v * b.2; } } } b.1 += N; b.1 < b.0.len() }); } }
+        for (k, x) in c.iter().enumerate() { keluar[k] = ((x / (1.0 + x.abs() * 0.35)) * 26000.0).clamp(-32000.0, 32000.0) as i16; }
+    }
+}
+/// Pengeras suara Windows: empat potong yang diisi bergantian.
+#[cfg(windows)] mod keluaran { use super::*; use windows_sys::Win32::Media::Audio::*;
+    pub fn putar(mut p: Pencampur) { unsafe {
+        let f = WAVEFORMATEX { wFormatTag: 1, nChannels: 1, nSamplesPerSec: S as u32, nAvgBytesPerSec: S as u32 * 2, nBlockAlign: 2, wBitsPerSample: 16, cbSize: 0 }; let mut h: HWAVEOUT = std::mem::zeroed(); if waveOutOpen(&mut h, WAVE_MAPPER, &f, 0, 0, 0) != 0 { return; } // tanpa pengeras suara: permainannya tetap jalan
+        let mut isi = vec![vec![0i16; N]; 4]; let mut kepala: Vec<WAVEHDR> = isi.iter_mut().map(|b| { let mut k: WAVEHDR = std::mem::zeroed(); k.lpData = b.as_mut_ptr() as _; k.dwBufferLength = (N * 2) as u32; k }).collect(); for k in &mut kepala { waveOutPrepareHeader(h, k, std::mem::size_of::<WAVEHDR>() as u32); k.dwFlags |= WHDR_DONE; }
+        loop { let mut ada = false; for i in 0..4 { if kepala[i].dwFlags & WHDR_DONE == 0 { continue; } ada = true; p.isi(&mut isi[i]); kepala[i].dwFlags &= !WHDR_DONE; waveOutWrite(h, &mut kepala[i], std::mem::size_of::<WAVEHDR>() as u32); } if !ada { std::thread::sleep(std::time::Duration::from_millis(6)); } }
+    } }
+}
+/// Pengeras suara Android: AAudio. Kalau penyuara telinga dicabut, alirannya dibuka lagi. Saat permainan di latar belakang, alirannya ditutup.
+#[cfg(target_os = "android")] mod keluaran { use super::*; use std::ffi::c_void; use std::sync::atomic::Ordering::Relaxed; use std::time::Duration;
+    #[link(name = "aaudio")] extern "C" { fn AAudio_createStreamBuilder(b: *mut *mut c_void) -> i32; fn AAudioStreamBuilder_setSampleRate(b: *mut c_void, n: i32); fn AAudioStreamBuilder_setChannelCount(b: *mut c_void, n: i32); fn AAudioStreamBuilder_setFormat(b: *mut c_void, n: i32); fn AAudioStreamBuilder_setUsage(b: *mut c_void, n: i32); fn AAudioStreamBuilder_openStream(b: *mut c_void, s: *mut *mut c_void) -> i32; fn AAudioStreamBuilder_delete(b: *mut c_void) -> i32; fn AAudioStream_requestStart(s: *mut c_void) -> i32; fn AAudioStream_write(s: *mut c_void, d: *const c_void, n: i32, tunggu: i64) -> i32; fn AAudioStream_close(s: *mut c_void) -> i32; }
+    unsafe fn buka() -> Option<*mut c_void> { let mut b = std::ptr::null_mut(); if AAudio_createStreamBuilder(&mut b) != 0 { return None; } AAudioStreamBuilder_setSampleRate(b, S as i32); AAudioStreamBuilder_setChannelCount(b, 1); AAudioStreamBuilder_setFormat(b, 1); AAudioStreamBuilder_setUsage(b, 14); let mut s = std::ptr::null_mut(); let r = AAudioStreamBuilder_openStream(b, &mut s); AAudioStreamBuilder_delete(b); if r != 0 { return None; } if AAudioStream_requestStart(s) != 0 { AAudioStream_close(s); return None; } Some(s) }
+    pub fn putar(mut p: Pencampur) { let mut isi = [0i16; N]; loop { if TIDUR.load(Relaxed) { std::thread::sleep(Duration::from_millis(80)); continue; } unsafe { let Some(s) = buka() else { std::thread::sleep(Duration::from_secs(2)); continue }; 'main: while !TIDUR.load(Relaxed) { p.isi(&mut isi); let mut n = 0; while n < N { let r = AAudioStream_write(s, isi[n..].as_ptr() as _, (N - n) as i32, 1_000_000_000); if r < 0 { break 'main; } n += r as usize; } } AAudioStream_close(s); } } }
+}
+/// Permainan sedang di latar belakang.
+#[cfg(target_os = "android")] pub static TIDUR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 impl Suara {
     pub fn baru(hidup: bool) -> Self {
         let s = Suara { m: Arc::new(Mutex::new(Main_ { bunyi: vec![], hidup, lagu: false })), pustaka: Arc::new(pustaka().into_iter().map(Arc::new).collect()) }; let m = s.m.clone();
-        std::thread::spawn(move || unsafe {
-            let f = WAVEFORMATEX { wFormatTag: 1, nChannels: 1, nSamplesPerSec: S as u32, nAvgBytesPerSec: S as u32 * 2, nBlockAlign: 2, wBitsPerSample: 16, cbSize: 0 }; let mut h: HWAVEOUT = std::mem::zeroed(); if waveOutOpen(&mut h, WAVE_MAPPER, &f, 0, 0, 0) != 0 { return; } // tanpa pengeras suara: permainannya tetap jalan
-            let mut isi = vec![vec![0i16; N]; 4]; let mut kepala: Vec<WAVEHDR> = isi.iter_mut().map(|b| { let mut k: WAVEHDR = std::mem::zeroed(); k.lpData = b.as_mut_ptr() as _; k.dwBufferLength = (N * 2) as u32; k }).collect(); for k in &mut kepala { waveOutPrepareHeader(h, k, std::mem::size_of::<WAVEHDR>() as u32); k.dwFlags |= WHDR_DONE; }
-            let nada = [220.0f32, 261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3]; let mut r = 991u32; let mut lagu = 3.0f32; let mut ke = 3i32; let mut sisa = 9; let mut petik: Vec<(Arc<Vec<f32>>, usize, f32)> = vec![]; let mut dawai: Vec<Option<Arc<Vec<f32>>>> = vec![None; 8];
-            loop { let mut ada = false; for i in 0..4 { if kepala[i].dwFlags & WHDR_DONE == 0 { continue; } ada = true; let mut c = [0.0f32; N];
-                { let mut q = m.lock().unwrap(); let hidup = q.hidup; if q.lagu { lagu -= N as f32 / S; if lagu <= 0.0 { if sisa == 0 { sisa = 7 + (desis(&mut r).abs() * 9.0) as i32; lagu = 12.0 + desis(&mut r).abs() * 16.0; } else { sisa -= 1; lagu = [0.45, 0.9, 0.9, 1.35][(desis(&mut r).abs() * 3.99) as usize]; ke = (ke + (desis(&mut r) * 2.9) as i32).clamp(0, 7); let v = dawai[ke as usize].get_or_insert_with(|| Arc::new(lonceng(nada[ke as usize], 2.4, 0.075))).clone(); petik.push((v, 0, 1.0)); } } } else { petik.clear(); }
-                  for daftar in [&mut q.bunyi, &mut petik] { daftar.retain_mut(|b| { if hidup { for (k, x) in c.iter_mut().enumerate() { if let Some(v) = b.0.get(b.1 + k) { *x += v * b.2; } } } b.1 += N; b.1 < b.0.len() }); } }
-                for (k, x) in c.iter().enumerate() { isi[i][k] = ((x / (1.0 + x.abs() * 0.35)) * 26000.0).clamp(-32000.0, 32000.0) as i16; } kepala[i].dwFlags &= !WHDR_DONE; waveOutWrite(h, &mut kepala[i], std::mem::size_of::<WAVEHDR>() as u32); }
-                if !ada { std::thread::sleep(std::time::Duration::from_millis(6)); } }
-        }); s
+        std::thread::spawn(move || keluaran::putar(Pencampur::baru(m)));
+        s
     }
     pub fn atur(&self, hidup: bool, lagu: bool) { let mut m = self.m.lock().unwrap(); m.hidup = hidup; m.lagu = lagu; }
     pub fn mainkan(&self, b: Bunyi) { let n = match b { Bunyi::Ketuk(i) => bahan(i), Bunyi::Pecah(i) => 4 + bahan(i), Bunyi::Pasang(_) => 8, Bunyi::Ambil => 9, Bunyi::Makan => 10, Bunyi::Sakit => 11, Bunyi::Pukul => 12, Bunyi::Lepas => 13, Bunyi::Ledak => 14, Bunyi::Genta => 15, Bunyi::Misi => 16, Bunyi::Pintu => 17, Bunyi::Percik => 18, Bunyi::Rakit => 19, Bunyi::Patah => 20, Bunyi::Raung => 21, Bunyi::Mati => 22, Bunyi::Gerbang => 23 }; let mut m = self.m.lock().unwrap(); if m.hidup && m.bunyi.len() < 14 { m.bunyi.push((self.pustaka[n].clone(), 0, 0.8)); } }

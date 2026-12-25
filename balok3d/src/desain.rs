@@ -7,8 +7,10 @@ pub fn petak(m: &Tikus, x: f32, y: f32, s: f32) -> bool { m.titik.borrow_mut().p
 /// Petak terdekat ke arah panah. Yang terlalu menyerong tidak dihitung.
 pub fn tetangga(v: &[(f32, f32)], a: (f32, f32), d: (f32, f32)) -> Option<(f32, f32)> { v.iter().filter_map(|p| { let (x, y) = (p.0 - a.0, p.1 - a.1); let lurus = x * d.0 + y * d.1; let serong = (x * d.1).abs() + (y * d.0).abs(); (lurus > 2.0 && serong <= lurus * 1.3).then_some((lurus + serong * 2.5, *p)) }).min_by(|a, b| a.0.total_cmp(&b.0)).map(|q| q.1) }
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Rupa { Utama, Biasa, Bahaya, Mati }
+/// Di layar sentuh semuanya digambar lebih besar, dan daerah tombol sedikit lebih lebar daripada gambarnya.
+pub const SENTUH: bool = cfg!(target_os = "android");
 /// Satuan ukuran: sepertigaratus tinggi layar, dibulatkan ke setengah titik.
-pub fn satuan(k: &Kuas) -> f32 { ((k.t / 330.0).min(k.l / 420.0) * 2.0).floor().max(2.0) / 2.0 }
+pub fn satuan(k: &Kuas) -> f32 { ((k.t / if SENTUH { 268.0 } else { 330.0 }).min(k.l / 420.0) * 2.0).floor().max(2.0) / 2.0 }
 pub fn di_dalam(m: &Tikus, x: f32, y: f32, l: f32, h: f32) -> bool { m.x >= x && m.x < x + l && m.y >= y && m.y < y + h }
 pub fn tembus(c: Warna, a: f32) -> Warna { [c[0], c[1], c[2], (c[3] as f32 * a.clamp(0.0, 1.0)) as u8] }
 /// Kotak bersudut tumpul. Untuk warna yang tidak tembus pandang.
@@ -25,7 +27,7 @@ pub fn kartu(k: &mut Kuas, x: f32, y: f32, l: f32, h: f32, u: f32, a: f32) { if 
 pub fn label(k: &mut Kuas, s: &str, x: f32, y: f32, b: f32, rata: f32, tebal: bool, u: f32, a: f32) -> f32 { let l = k.lebar(s, b * u, tebal) + 8.0 * u; let q = x - l * rata; kartu(k, q, y, l, (b * 1.2 + 3.0) * u, u, a); k.tulis(s, q + 4.0 * u, y + 1.5 * u, b * u, 0.0, tebal, tembus(TINTA, a)); l }
 pub fn cincin(k: &mut Kuas, x: f32, y: f32, l: f32, h: f32, u: f32) { let t = G_FOKUS * u; for (a, b) in [((x, y), (x + l, y)), ((x + l, y), (x + l, y + h)), ((x + l, y + h), (x, y + h)), ((x, y + h), (x, y))] { k.garis(a, b, t, FOKUS); } }
 /// Daerah yang bisa dipencet dengan mouse atau panah dan Enter: (disentuh, dipencet, dipilih papan ketik).
-fn sentuh(m: &Tikus, x: f32, y: f32, l: f32, h: f32) -> (bool, bool, bool) { let n = m.urut.get(); m.urut.set(n + 1); let kena = di_dalam(m, x, y, l, h); let pilih = m.fokus == Some(n); (kena, kena && m.klik || pilih && m.enter, pilih) }
+fn sentuh(m: &Tikus, x: f32, y: f32, l: f32, h: f32) -> (bool, bool, bool) { let n = m.urut.get(); m.urut.set(n + 1); let e = if SENTUH { 2.0 } else { 0.0 }; let kena = di_dalam(m, x - e, y - e, l + 2.0 * e, h + 2.0 * e); let pilih = m.fokus == Some(n); (kena, kena && m.klik || pilih && m.enter, pilih) }
 /// Tombol: punya pijakan tinta di bawahnya, dan amblas saat ditekan.
 pub fn tombol(k: &mut Kuas, m: &Tikus, x: f32, y: f32, l: f32, h: f32, s: &str, r: Rupa, u: f32) -> bool {
     let (kena, pencet, pilih) = if r == Rupa::Mati { (false, false, false) } else { sentuh(m, x, y, l, h) }; let turun = if kena && m.tahan || pencet { 1.5 * u } else { 0.0 }; let q = R_TOMBOL * u;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="langit">#9fd8ee</color>
+    <string name="nama">Coretan Hidup</string>
+    <string name="ringkas">Five little friends who build, chat, and go to bed on time.</string>
+    <string name="penjelasan">Oren, Saga, Daun, Nila, and Kunyit live here. Tap them, tap a house, or tap the ground to call them over. They sleep from 9 pm to 5 am.</string>
+    <string name="pasang">Set as wallpaper</string>
+    <string name="tidak_bisa">This device cannot set live wallpapers.</string>
+    <style name="Polos" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">#00000000</item><item name="android:navigationBarColor">#00000000</item><item name="android:windowBackground">#5aa5d8</item></style>
+</resources>

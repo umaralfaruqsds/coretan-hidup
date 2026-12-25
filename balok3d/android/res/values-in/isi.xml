@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nama">Dunia Balok</string>
+    <string name="belum_didukung">Kartu grafis di ponsel ini belum mendukung Dunia Balok.</string>
+</resources>

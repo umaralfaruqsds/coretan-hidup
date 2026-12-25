@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gerbang Pensil, gambar buatan sendiri. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#211C2B" android:strokeWidth="10.5" android:strokeLineCap="round" android:pathData="M72,80 L47,28" />
+    <path android:strokeColor="#4F9E57" android:strokeWidth="7" android:pathData="M71,78 L50.5,35.3" />
+    <path android:strokeColor="#F2D3A0" android:strokeWidth="6" android:pathData="M50.5,35.3 L48,30" />
+    <path android:strokeColor="#E58A9A" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M72,80 L70.7,77.4" />
+    <path android:strokeColor="#211C2B" android:strokeWidth="10.5" android:strokeLineCap="round" android:pathData="M36,80 L61,28" />
+    <path android:strokeColor="#EE9440" android:strokeWidth="7" android:pathData="M37,78 L57.5,35.3" />
+    <path android:strokeColor="#F2D3A0" android:strokeWidth="6" android:pathData="M57.5,35.3 L60,30" />
+    <path android:strokeColor="#E58A9A" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M36,80 L37.3,77.4" />
+    <path android:fillColor="#211C2B" android:pathData="M54,37 a20,20 0 1,0 0.01,0 z" />
+    <path android:fillColor="#EAFFF8" android:pathData="M54,40.5 a16.5,16.5 0 1,0 0.01,0 z" />
+    <path android:fillColor="#248F97" android:pathData="M54,42 a15,15 0 1,0 0.01,0 z" />
+    <path android:strokeColor="#35C9C0" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M45,52 C49,45 60,45 63.5,53" />
+    <path android:strokeColor="#1B5A72" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M63,62 C59,69 48,69 44.5,61" />
+    <path android:fillColor="#FFF1CF" android:pathData="M54,52 a5,5 0 1,0 0.01,0 z" />
+</vector>

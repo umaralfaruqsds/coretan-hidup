@@ -1,8 +1,8 @@
 //! Dunia Balok: menggali, merakit, membangun, dan bertahan sampai pagi, tiga dimensi, dilihat dari mata pemain. Dibuka dari folder portal di Coretan Hidup, atau langsung.
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 #![allow(static_mut_refs)]
-mod adegan; mod bahasa; mod barang; mod datar; mod desain; mod token; mod dunia; mod gambar; mod gerbang; mod hidup; mod layar; mod lukis; mod permainan; mod seni; mod suara; mod teks; mod tiga;
-use bahasa::t as kata; use dunia::*; use gambar::*; use hidup::arah; use desain::Tikus; use layar::*; use lukis::Kamera; use permainan::*; use tiga::Tiga; use std::{io::{BufRead, Write}, path::PathBuf, ptr::null_mut, sync::mpsc::*, time::Instant};
+mod adegan; mod bahasa; mod barang; mod datar; mod desain; mod token; mod dunia; mod gambar; mod gerbang; mod hidup; mod layar; mod lukis; mod permainan; mod seni; mod simpanan; mod suara; mod teks; mod tiga;
+use bahasa::t as kata; use dunia::*; use gambar::*; use hidup::arah; use desain::Tikus; use layar::*; use lukis::{keliling, pamer, Kamera}; use permainan::*; use simpanan::*; use tiga::Tiga; use std::{io::{BufRead, Write}, path::PathBuf, ptr::null_mut, sync::mpsc::*, time::Instant};
 use windows_sys::Win32::{Foundation::*, Graphics::{Gdi::*, OpenGL::*}, System::{LibraryLoader::*, Threading::*}, UI::{HiDpi::*, Input::KeyboardAndMouse::*, WindowsAndMessaging::*}};
 
 #[derive(Default)] struct Input { tahan: Vec<bool>, tekan: Vec<u8>, kiri: bool, kanan: bool, kiri_baru: bool, kanan_baru: bool, xy: (i32, i32), /** letak mouse tepat saat diklik */ klik: Option<(i32, i32)>, roda: f32, tutup: bool, lepas: bool }
@@ -15,12 +15,6 @@ fn w16(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }
 
 // ---------- simpanan: tiga dunia, ditulis ke berkas sementara dulu supaya yang lama tidak rusak kalau komputer mati ----------
 fn folder() -> PathBuf { std::env::current_exe().ok().and_then(|p| p.parent().map(|p| p.join("dunia-balok"))).unwrap_or_else(|| "dunia-balok".into()) }
-fn berkas(f: &std::path::Path, i: usize) -> PathBuf { f.join(format!("dunia-{}.dat", i + 1)) }
-fn simpan(f: &std::path::Path, i: usize, g: &Permainan) -> bool { let _ = std::fs::create_dir_all(f); let b = berkas(f, i); let s = b.with_extension("baru"); if std::fs::write(&s, g.tulis()).is_err() { return false; } if b.exists() { let _ = std::fs::copy(&b, b.with_extension("lama")); } std::fs::rename(&s, &b).is_ok() }
-fn muat(f: &std::path::Path, i: usize) -> Option<Permainan> { let b = berkas(f, i); std::fs::read(&b).ok().and_then(|d| Permainan::baca(&d)).or_else(|| std::fs::read(b.with_extension("lama")).ok().filter(|_| b.exists()).and_then(|d| Permainan::baca(&d))) }
-/// Dunia yang paling akhir dimainkan.
-fn terakhir(f: &std::path::Path) -> Option<usize> { let r = ringkas(f); (0..3).filter(|i| r[*i].is_some()).max_by_key(|i| std::fs::metadata(berkas(f, *i)).and_then(|m| m.modified()).ok()) }
-fn ringkas(f: &std::path::Path) -> [Option<(i32, Mode)>; 3] { [0, 1, 2].map(|i| { let b = berkas(f, i); if !b.exists() { return None; } [b.clone(), b.with_extension("lama")].iter().find_map(|b| std::fs::read(b).ok().and_then(|d| Permainan::ringkas(&d))) }) }
 
 // ---------- sambungan dengan Coretan Hidup ----------
 enum Kabar { Datang(Kenal), Pergi(u32), Bahasa(bool), Tampil }
@@ -28,9 +22,6 @@ fn baca_kabar(s: &str) -> Option<Kabar> { let (k, i) = s.trim().split_once(' ')?
 fn dengar(h: isize) -> Receiver<Kabar> { let (a, b) = channel(); std::thread::spawn(move || { for s in std::io::stdin().lock().lines() { let Ok(s) = s else { break }; if let Some(k) = baca_kabar(&s) { if a.send(k).is_err() { return; } } } unsafe { PostMessageW(h as _, WM_CLOSE, 0, 0); } /* Coretan Hidup ditutup: dunia disimpan, lalu ikut tutup */ }); b }
 fn lapor(s: &str) { let mut o = std::io::stdout().lock(); let _ = writeln!(o, "{s}"); let _ = o.flush(); }
 
-/// Dunia di belakang menu: dilihat dari atas, berputar pelan.
-fn pamer() -> Permainan { let mut g = Permainan::baru(2026, Mode::Santai); g.p.mati = true; g.w.waktu = HARI * 0.12; g }
-fn keliling(g: &Permainan) -> Kamera { let a = g.waktu * 0.035 + 0.8; let c = g.p.b.p(); let m = c + arah(a) * 34.0; let y = (g.w.permukaan(m.x as i32, m.z as i32) as f32 + 9.0).max(c.y + 15.0); let m = m.with_y(y); let d = c + glam::Vec3::Y * 2.0 - m; Kamera { p: m, yaw: d.x.atan2(d.z), pitch: d.y.atan2((d.x * d.x + d.z * d.z).sqrt()), fov: 66.0 } }
 /// Mouse dikunci hanya saat bermain. Selain itu selalu bebas.
 struct Kunci { aktif: bool }
 impl Kunci { unsafe fn atur(&mut self, h: HWND, mau: bool) { if mau != self.aktif { self.aktif = mau; ShowCursor(!mau as i32); if !mau { ClipCursor(std::ptr::null()); } let c = Self::tengah(h); SetCursorPos(c.x, c.y); } if self.aktif { let mut r: RECT = std::mem::zeroed(); GetClientRect(h, &mut r); let (mut a, mut b) = (POINT { x: 0, y: 0 }, POINT { x: r.right, y: r.bottom }); ClientToScreen(h, &mut a); ClientToScreen(h, &mut b); ClipCursor(&RECT { left: a.x, top: a.y, right: b.x, bottom: b.y }); } }

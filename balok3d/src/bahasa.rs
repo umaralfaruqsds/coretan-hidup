@@ -2,7 +2,22 @@
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 static INGGRIS: AtomicBool = AtomicBool::new(false);
 pub fn pilih(inggris: bool) { INGGRIS.store(inggris, Relaxed); }
-pub fn t(s: &'static str) -> &'static str { if INGGRIS.load(Relaxed) { KAMUS.iter().find(|k| k.0 == s).map_or(s, |k| k.1) } else { s } }
+/// Kalimat pengganti untuk layar sentuh: (asal, Indonesia, Inggris).
+pub const SENTUH: &[(&str, &str, &str)] = &[
+    ("Klik gerbangnya untuk masuk ke Dunia {}", "Sentuh gerbangnya untuk masuk ke Dunia {}", "Tap the gate to enter World {}"),
+    ("Klik gerbangnya untuk membuat dunia pertamamu", "Sentuh gerbangnya untuk membuat dunia pertamamu", "Tap the gate to create your first world"),
+    ("Kecepatan mouse: {}%", "Kecepatan melihat: {}%", "Look speed: {}%"),
+    ("Rakit meja (tekan E)", "Rakit meja (buka tas)", "Craft a workbench (open the bag)"),
+    ("Bisa dimakan: tahan klik kanan", "Bisa dimakan: tahan tombol pakai", "Edible: hold the use button"),
+    ("Shift + klik: pindah cepat. Klik kanan: bagi dua.", "Sentuh atau geser barang. Tahan: bagi dua.", "Tap or drag items. Hold: split in half."),
+    ("Ajak teman dari desktop", "Ajak teman", "Invite friends"), ("Belum ada yang ikut. Ajak mereka lewat portal.", "Belum ada yang ikut. Ajak mereka, yuk.", "Nobody has joined yet. Invite them along."),
+    ("W A S D", "Lingkaran kiri", "Left circle"), ("Jalan. Tahan Shift untuk lari", "Jalan. Dorong sampai tepi untuk lari", "Walk. Push to the edge to run"), ("Mouse", "Geser layar", "Drag screen"),
+    ("Spasi", "Panah atas", "Up arrow"), ("Klik kiri", "Beliung", "Pickaxe"), ("Tahan untuk menggali, klik untuk memukul", "Tahan untuk menggali, sentuh untuk memukul", "Hold to dig, tap to hit"), ("Klik kanan", "Tombol pakai", "Use button"),
+    ("E", "Peti", "Chest"), ("Tas dan rakitan. Bisa dengan panah dan Enter", "Tas dan rakitan", "Bag and crafting"), ("1-9, roda", "Baris bawah", "Bottom row"), ("Ctrl", "Panah bawah", "Down arrow"), ("M", "Peta", "Map"), ("T", "Dua kepala", "Two heads"),
+    ("Mereka sedang menuju portal...", "Mereka datang...", "They are coming..."),
+    ("Q", "Jam", "Clock"), ("Buang barang. F11 layar penuh, Esc jeda", "Sentuh untuk melihat kelancaran gambar", "Tap to see how smoothly it runs"),
+];
+pub fn t(s: &'static str) -> &'static str { if cfg!(target_os = "android") { if let Some(k) = SENTUH.iter().find(|k| k.0 == s) { return if INGGRIS.load(Relaxed) { k.2 } else { k.1 }; } } if INGGRIS.load(Relaxed) { KAMUS.iter().find(|k| k.0 == s).map_or(s, |k| k.1) } else { s } }
 pub fn isi(pola: &str, nilai: &str) -> String { pola.replacen("{}", nilai, 1) }
 pub const KAMUS: &[(&str, &str)] = &[
     ("Beliung kayu", "Wooden pickaxe"),
@@ -111,6 +126,7 @@ pub const KAMUS: &[(&str, &str)] = &[
     ("Ada lapar, malam, dan makhluk bayang", "Hunger, nights and shadow creatures"),
     ("Tanpa makhluk jahat dan tanpa lapar", "No monsters and no hunger"),
     ("Semua balok gratis, tinggal membangun", "Every block is free, just build"),
+    ("Tutup", "Close"),
     ("Kembali", "Back"),
     ("Hapus Dunia {}?", "Delete World {}?"),
     ("Semua bangunan di dalamnya hilang.", "Everything built in it will be gone."),
@@ -246,5 +262,7 @@ pub const KAMUS: &[(&str, &str)] = &[
     /// Setiap kalimat yang bisa tampil harus punya pasangan Inggris: diperiksa langsung dari sumbernya.
     #[test] fn semua_kalimat_punya_pasangan() { let ada = |s: &str| KAMUS.iter().any(|k| k.0 == s); for id in 1..200u8 { let n = crate::barang::sifat(id).nama; assert!(n.is_empty() || ada(n), "barang: {n}"); } for m in crate::permainan::MISI { assert!(ada(m), "misi: {m}"); }
         for s in [include_str!("permainan.rs"), include_str!("layar.rs")] { let s = s.split("#[cfg(test)]").next().unwrap(); let mut n = 0; for (i, k) in s.split('"').enumerate() { if i % 2 == 0 || k.len() < 4 || !k.contains(' ') || !k.chars().any(|c| c.is_ascii_lowercase()) || k.contains("{f}") || k.contains("{:02}") || k.chars().all(|c| ". abcde#{}:/,".contains(c)) { continue; } n += 1; assert!(ada(k), "belum diterjemahkan: {k}"); } assert!(n > 20); } }
+    /// Pengganti untuk layar sentuh harus menggantikan kalimat yang memang ada, dengan isian yang sama banyak.
+    #[test] fn pengganti_sentuh_cocok() { let layar = include_str!("layar.rs"); for (a, b, c) in SENTUH { assert!(crate::permainan::MISI.contains(a) || layar.contains(&format!("\"{a}\"")), "tidak dipakai: {a}"); for x in [b, c] { assert!(a.matches("{}").count() == x.matches("{}").count(), "{a}"); } } }
     #[test] fn isian_sama() { for (a, b) in KAMUS { assert!(a.matches("{}").count() == b.matches("{}").count(), "{a}"); assert!(KAMUS.iter().filter(|k| k.0 == *a).count() == 1, "ganda: {a}"); } }
 }

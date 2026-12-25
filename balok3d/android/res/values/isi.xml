@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nama">Block World</string>
+    <string name="belum_didukung">The graphics chip in this phone does not support Block World yet.</string>
+    <color name="kertas">#FBF3E0</color>
+    <style name="Polos" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@android:color/black</item></style>
+</resources>
