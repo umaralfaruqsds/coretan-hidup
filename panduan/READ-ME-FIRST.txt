@@ -17,6 +17,8 @@ THE MENUS
 
 THINGS TO TRY
 - Drag a character and throw it. Click the ball to kick it.
+- Right-click a character and choose "Jail / release". They will find their own way out and leave a note.
+- After an escape, right-click again and choose "Save the escape video". It goes to your Videos folder. Only the characters are recorded, never your screen.
 - Click a house to go inside. W A S D walk, E use, Q drink or phone, Tab switch character, 1 to 5 change house, Esc leave.
 - Houses stand behind your windows. Can't see them? Minimise a window.
 - A dark wallpaper sends them to bed. A bright one wakes them up.

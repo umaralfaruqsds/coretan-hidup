@@ -13,6 +13,8 @@ Oren (penolong, membawa pensil), Saga (jenaka), Daun (pelompat), Nila (penyayang
 BERMAIN
 - Klik kanan tokoh untuk melihat semua pilihan. Klik kanan ikon kecil di dekat jam untuk menyuruh semuanya sekaligus.
 - Seret tokoh dengan mouse, lalu lempar. Klik bola untuk menendangnya.
+- Klik kanan tokoh, lalu "Penjarakan / lepaskan". Dia akan mencari cara kabur sendiri dan meninggalkan surat.
+- Setelah dia kabur, klik kanan lagi, lalu "Simpan video kaburnya". Videonya masuk ke folder Video. Yang direkam hanya tokohnya, bukan layarmu.
 - "Bikin tokoh baru..." untuk membuat tokohmu sendiri: nama, warna, sifat, dan hiasan. Paling banyak 40 tokoh.
 - "Buka Kertas Coretan" untuk menggambar. Garis datar bisa mereka injak. Pakai alat Teks, tulis "tos" atau "bola", lalu Enter.
 

@@ -95,7 +95,7 @@ public partial class Dunia {
         Waktu += dt;
         KursorDiam = KursorV.Length > 25 ? 0 : KursorDiam + dt;
         foreach (var a in Tokohs.ToList()) a.Langkah(dt);
-        foreach (var b in Bendas.ToList()) { if (b is Bola) ((Bola)b).Langkah(this, dt); if (b is Tangga) ((Tangga)b).Langkah(dt); if (b is Balon) ((Balon)b).Langkah(dt); if (b is Peluru) ((Peluru)b).Langkah(this, dt); if (b is Cipratan) ((Cipratan)b).Langkah(dt); if (b is Barang) ((Barang)b).Langkah(this, dt); if (b is Rumah) ((Rumah)b).Langkah(dt); if (b is Asap) ((Asap)b).Langkah(dt); if (b is PintuDesktop) ((PintuDesktop)b).Langkah(dt); if (b is FolderPortal) ((FolderPortal)b).Langkah(dt); if (b is Sinar) ((Sinar)b).Langkah(dt); }
+        foreach (var b in Bendas.ToList()) { if (b is Bola) ((Bola)b).Langkah(this, dt); if (b is Tangga) ((Tangga)b).Langkah(dt); if (b is Balon) ((Balon)b).Langkah(dt); if (b is Peluru) ((Peluru)b).Langkah(this, dt); if (b is Cipratan) ((Cipratan)b).Langkah(dt); if (b is Barang) ((Barang)b).Langkah(this, dt); if (b is Rumah) ((Rumah)b).Langkah(dt); if (b is Asap) ((Asap)b).Langkah(dt); if (b is PintuDesktop) ((PintuDesktop)b).Langkah(dt); if (b is FolderPortal) ((FolderPortal)b).Langkah(dt); if (b is Sinar) ((Sinar)b).Langkah(dt); if (b is IDetik) ((IDetik)b).Detik(dt); }
         UrusCuri(dt); UlangiPerintah(); UrusWaktu();
         Bendas.RemoveAll(b => b.Mati); Tokohs.RemoveAll(a => a.Mati);
     }
@@ -259,7 +259,7 @@ public partial class Tokoh : Benda {
         if (p != null) { Di = p; Y = p.Y; Mendarat(Vy); Vy = 0; Vx *= 0.25; }
         else if (Y > w.T + 150) { Y = -20; X = w.Acak(60, w.L - 60); Vy = 0; }
     }
-    void Tepi_() { if (X < 16) { X = 16; Vx = Math.Abs(Vx) * 0.5; } if (X > w.L - 16) { X = w.L - 16; Vx = -Math.Abs(Vx) * 0.5; } }
+    void Tepi_() { if (Terpenjara && !Kurungan.Longgar) { double kx = Math.Max(Kurungan.X - 30, Math.Min(Kurungan.X + 30, X)); if (kx != X) { X = kx; Vx = 0; } } if (X < 16) { X = 16; Vx = Math.Abs(Vx) * 0.5; } if (X > w.L - 16) { X = w.L - 16; Vx = -Math.Abs(Vx) * 0.5; } }
     /// Jendela tempat berdiri bisa bergeser atau hilang.
     public void Ikut(List<Plat> baru) {
         var sama = baru.Where(p => p.Id == Di.Id).ToList();
@@ -271,7 +271,7 @@ public partial class Tokoh : Benda {
     // ---------- kursor ----------
     double tungguSampai = -1; /// Diam di tempat paling lama sekian detik; 0 berarti boleh bergerak lagi.
     public void Tunggui(double detik) { tungguSampai = detik > 0 ? w.Waktu + detik : -1; }
-    public void Pegang() { if (Muncul < 1) return; if (w.Pencuri == this) w.Kembalikan("Iya, iya! Ini kursormu."); Mulai(Hidup()); Dipegang = true; Di = null; ayun = ayunV = 0; kursorLama = w.KursorV; Catat("dipegang"); }
+    public void Pegang() { if (Muncul < 1) return; if (Terpenjara) { Kurungan = null; caraKini = null; Catat("dibebaskan"); } if (w.Pencuri == this) w.Kembalikan("Iya, iya! Ini kursormu."); Mulai(Hidup()); Dipegang = true; Di = null; ayun = ayunV = 0; kursorLama = w.KursorV; Catat("dipegang"); }
     public void Lepas() { if (!Dipegang) return; Dipegang = false; Lempar(); }
     void Lempar() { Vx = Math.Max(-1100, Math.Min(1100, w.KursorV.X * 0.7 + ayunV * 40)); Vy = Math.Max(-1000, Math.Min(500, w.KursorV.Y * 0.7)); Di = null; Mulai(Math.Abs(Vx) > 420 ? Terpental() : Jatuh()); }
     void Ayun() {
@@ -288,7 +288,7 @@ public partial class Tokoh : Benda {
     IEnumerator Hidup() {
         yield return null;
         while (true) {
-            if (Di == null) yield break; memimpin = false; rekan = null;
+            if (Di == null) yield break; memimpin = false; rekan = null; if (Terpenjara) { yield return DiPenjara(); yield return null; continue; }
             if (w.Pencuri == this) { yield return Kabur(); yield return Tunggu(.05); continue; }
             if (w.Disuruh == this) { if (w.Waktu > w.BatasSuruh || !w.BolehCuri || w.Pencuri != null) { w.Disuruh = null; if (w.Pencuri == null) Ucap("Kursormu gesit banget!"); } else { yield return Curi(); yield return Tunggu(.2); continue; } }
             if (MauPindah()) { yield return Nyusup(sasaran > w.Ke); yield return null; continue; }

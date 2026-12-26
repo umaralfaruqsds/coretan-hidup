@@ -4,6 +4,10 @@
 
 Five stick figures that live on your Windows screen. They walk on the taskbar and on your windows, build block houses, chat, eat, bathe, sleep, and sneak to the next desktop through a door.
 
+![Oren is jailed, then floats the jail away with balloons](docs/kabur-en.gif)
+
+Put one of them in jail. They will find their own way out, then leave you a note.
+
 ![Five block houses, five stick figures and a door to Desktop 2](docs/desktop-en.png)
 
 ## Install
@@ -35,6 +39,8 @@ You can also make your own, up to 40 at once.
 ## Things to try
 
 - **Drag and throw** a character, or right-click one to see every option.
+- **Put them in jail.** Right-click a character, then **Jail / release**. There are five ways out: drawing a door, sawing, digging, getting help from a friend, and floating the jail away with balloons. The first try does not always work.
+- **Save the video.** After an escape, right-click a character, then **Save the escape video**. There is also **Record a 15 second video**. You get a silent vertical MP4 in your Videos folder, ready to share.
 - **Click a house** to enter its 3D room. You only see characters who are really in there.
 - **Change your wallpaper.** A dark one sends them to bed, a bright one wakes them up.
 - **Click the door at the edge of the screen** to send one of them to the next virtual desktop. Add a desktop with `Ctrl + Windows + D`.
@@ -49,11 +55,11 @@ You can also make your own, up to 40 at once.
 
 - The installed program **does not use the internet**.
 - It **never starts by itself** when the computer starts.
-- It only reads the position of windows, folder icons and the cursor, the brightness of your wallpaper, and the list of virtual desktops. It does not read file names or contents, and it does not take pictures of your screen.
+- It only reads the position of windows, folder icons and the cursor, the brightness of your wallpaper, and the list of virtual desktops. It does not read file names or contents, and it does not take pictures of your screen. The videos are not screen recordings either: only the characters and their things are redrawn on a plain background, and your windows appear as empty boxes.
 - It does not open, move or change your windows, folders or desktops.
-- It only saves your characters, houses, drawings and block worlds, in its own folder.
+- It only saves your characters, houses, drawings and block worlds, in its own folder. Videos you ask for go to your Videos folder.
 
-The source code also contains an AI link to Claude Code that is only used on the author's laptop. On any other computer that part is off, and the orange character is called Oren.
+The source code also contains an AI link to Claude Code, including an option to look at a picture of the screen, that is only used on the author's laptop. On any other computer that part is off, and the orange character is called Oren.
 
 ## Good to know
 
@@ -68,7 +74,7 @@ You need Windows, Git Bash and [Rust](https://www.rust-lang.org) with the GNU to
 ```sh
 sh rilis.sh        # makes rilis/CoretanHidup-Setup.exe
 sh buat.sh hasil   # builds the program and its test tools into the folder hasil (the folder must exist)
-hasil/uji-layar.exe --uji hasil gambar   # also: dunia, badan, oren, inggris, pintu1, pintu2, pintu3
+hasil/uji-layar.exe --uji hasil gambar   # also: dunia, badan, oren, inggris, penjara, rekam, pintu1, pintu2, pintu3
 ```
 
 | Part | Contents |
