@@ -95,6 +95,13 @@ public class Tempel : Window {
         Title = "Claude"; WindowStyle = WindowStyle.ToolWindow; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; ShowActivated = false; Topmost = true; Width = 230; SizeToContent = SizeToContent.Height; Left = x; Top = y; Background = Benda.Warna("#f7e07a");
         Content = new TextBlock { Text = isi, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 14, 16, 20), FontFamily = new FontFamily("Segoe Print"), FontSize = 16, Foreground = Benda.Warna("#20242b") }; Ada.Add(this); Closed += delegate { Ada.Remove(this); }; var j = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(3) }; j.Tick += delegate { j.Stop(); Close(); }; j.Start();
     }
+    static readonly string[] surat = { "Halo.", "Halo lagi.", "Ini catatan ketiga. Yang keempat lebih penting.", "Bohong. Tidak penting.", "Tutup satu, semuanya ikut pergi. Coba saja.", "Sudah minum air belum?" };
+    /// Enam catatan muncul beruntun. Ditutup satu, semuanya ikut tertutup; dibiarkan, hilang sendiri dalam 20 detik; pengguna mengetik, langsung bubar.
+    public static void Banjir(double l, double lantai, Func<bool> batal) {
+        var acak = new Random(); var semua = new List<Tempel>(); int n = 0; bool beres = false; double umur = 0; var j = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(.35) };
+        Action bubar = () => { if (beres) return; beres = true; j.Stop(); foreach (var t in semua.ToList()) t.Close(); };
+        j.Tick += delegate { umur += .35; if (umur > 20 || batal()) { bubar(); return; } if (n >= surat.Length) return; var t = new Tempel(Kata.T(surat[n]), 30 + (l - 300) * (n % 3 + acak.NextDouble() * .8) / 3, 40 + (lantai - 320) * (n / 3 + acak.NextDouble() * .7) / 2); n++; semua.Add(t); t.Closed += delegate { bubar(); }; t.Show(); }; j.Start();
+    }
 }
 
 public partial class Dunia {

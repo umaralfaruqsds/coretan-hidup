@@ -80,11 +80,11 @@ public class UsilJendela : IUsilJendela {
     /// Bisa diganti tes supaya hasilnya tidak bergantung pada mouse pengguna.
     public Func<bool> Dipegang = () => System.Windows.Forms.Control.MouseButtons != System.Windows.Forms.MouseButtons.None; public Func<IntPtr> Depan = Win.GetForegroundWindow; public Func<double> Diam = DiamDetik;
     [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h, int cara); [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h); [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h); [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint apa); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
-    public const double LamaKecil = 14, LamaGeser = 22, JedaKecil = 45, JedaGeser = 25;
+    public const double LamaKecil = 14, LamaGeser = 22, JedaKecil = 40, JedaGeser = 25;
     /// Permainan dan rapat: mengecilkannya bisa merugikan pengguna sungguhan. Selama salah satunya di depan, semua jendela dibiarkan.
     static readonly string[] jangan = { "robloxplayerbeta", "javaw", "minecraft", "zoom", "teams", "ms-teams", "obs64", "duniabalok", "rumah3d", "coretanhidup" };
     readonly double skala; readonly Func<double> jam; readonly Func<bool> sibuk; public Func<IntPtr, bool> Saring; IntPtr incaran; double kecilLalu = -1e9, geserLalu = -1e9;
-    IntPtr kecil, sesudah; double kecilSampai; bool kecilPenuh; IntPtr geser; Win.RECT asal; int dari, ke; double geserMulai, geserSampai; bool pulang;
+    IntPtr kecil, sesudah; double kecilSampai; bool kecilPenuh; IntPtr geser; Win.RECT asal; int dari, ke; double geserMulai, geserSampai; bool pulang, goyang;
     public UsilJendela(double s, Func<double> j, Func<bool> b) { skala = s; jam = j; sibuk = b; }
     static string Nama(IntPtr h) { uint p; Win.GetWindowThreadProcessId(h, out p); try { using (var q = System.Diagnostics.Process.GetProcessById((int)p)) return q.ProcessName.ToLowerInvariant(); } catch (ArgumentException) { return ""; } catch (InvalidOperationException) { return ""; } }
     bool Pegang { get { return Dipegang(); } }
@@ -104,7 +104,7 @@ public class UsilJendela : IUsilJendela {
     public bool Lakukan(bool g, int arah) {
         var h = incaran; incaran = IntPtr.Zero; if (h == IntPtr.Zero || !IsWindow(h) || Win.IsIconic(h) || sibuk() || Pegang) return false; double t = jam();
         if (!g) { kecilPenuh = IsZoomed(h); if (!ShowWindowAsync(h, 6)) return false; kecil = h; sesudah = IntPtr.Zero; kecilLalu = t; kecilSampai = t + LamaKecil; return true; }
-        var layar = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea; Win.GetWindowRect(h, out asal); int jauh = (int)(230 * skala), kanan = layar.Right - asal.R, kiri = asal.L - layar.Left; int d = arah > 0 ? Math.Min(jauh, kanan) : -Math.Min(jauh, kiri); if (Math.Abs(d) < 40) d = arah > 0 ? -Math.Min(jauh, kiri) : Math.Min(jauh, kanan); if (Math.Abs(d) < 40) return false;
+        goyang = false; var layar = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea; Win.GetWindowRect(h, out asal); if (arah == 0) { geser = h; geserMulai = geserLalu = t; goyang = true; return true; } int jauh = (int)(230 * skala), kanan = layar.Right - asal.R, kiri = asal.L - layar.Left; int d = arah > 0 ? Math.Min(jauh, kanan) : -Math.Min(jauh, kiri); if (Math.Abs(d) < 40) d = arah > 0 ? -Math.Min(jauh, kiri) : Math.Min(jauh, kanan); if (Math.Abs(d) < 40) return false;
         geser = h; dari = asal.L; ke = asal.L + d; geserMulai = geserLalu = t; geserSampai = t + LamaGeser; pulang = false; return true;
     }
     static void Taruh(IntPtr h, int x, int y) { Win.SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, 0x1 | 0x4 | 0x10 | 0x200 | 0x4000); } // letaknya saja: ukuran, urutan, dan fokus tidak berubah
@@ -112,6 +112,7 @@ public class UsilJendela : IUsilJendela {
     public void Detik() {
         double t = jam(); if (kecil != IntPtr.Zero && sesudah == IntPtr.Zero && t > kecilLalu + .8) sesudah = Depan(); if (kecil != IntPtr.Zero) { if (!IsWindow(kecil) || (t > kecilSampai - LamaKecil + 1.5 && !Win.IsIconic(kecil))) kecil = IntPtr.Zero; /* pengguna sudah membukanya sendiri */ else if (t > kecilSampai && !sibuk() && !Pegang && (Depan() == sesudah || Diam() > 4)) KembalikanKecil(); /* sudah pindah ke jendela lain: tunggu sampai laptopnya didiamkan */ }
         if (geser == IntPtr.Zero) return; if (!IsWindow(geser) || Win.IsIconic(geser) || IsZoomed(geser)) { geser = IntPtr.Zero; return; } Win.RECT r; Win.GetWindowRect(geser, out r);
+        if (goyang) { double u = (t - geserMulai) / 1.5; if (u >= 1 || Pegang) { Taruh(geser, asal.L, asal.T); geser = IntPtr.Zero; goyang = false; return; } Taruh(geser, asal.L + (int)Math.Round(20 * skala * Math.Sin(u * 60) * (1 - u)), asal.T); return; }
         double q = (t - geserMulai) / 1.1; if (q <= 1.25) { if (Pegang) { geser = IntPtr.Zero; return; } double s = Math.Min(1, q); s = s * s * (3 - 2 * s); Taruh(geser, (int)Math.Round(dari + (ke - dari) * s), asal.T); return; }
         if (Math.Abs(r.L - ke) > 3 || Math.Abs(r.T - asal.T) > 3) { geser = IntPtr.Zero; return; } // pengguna memindahkannya sendiri: letak pilihannya yang berlaku
         if (pulang) { geser = IntPtr.Zero; return; } if (t > geserSampai && !sibuk() && !Pegang) { pulang = true; int a = ke; ke = asal.L; dari = a; geserMulai = t; }
@@ -134,7 +135,7 @@ public partial class Tokoh {
 /// Menu klik kanan: menandai sakelar yang sedang menyala, dan sesekali tulisannya tampak berantakan sebentar.
 /// Hanya tulisannya yang diacak. Semua tombol tetap berfungsi, dan tombol untuk mematikan tidak pernah ikut diacak.
 public static class MenuUsil {
-    public const double Lama = 1.4, Jeda = 150; static readonly string[] sakelar = { "Jahil banget: nyala/mati", "Gerak sendiri: nyala/mati", "Boleh lihat layar: nyala/mati", "Tutup Coretan Hidup", "Penjarakan / lepaskan Claude" }; static readonly System.Diagnostics.Stopwatch jam = System.Diagnostics.Stopwatch.StartNew(); static double lalu = -1e9;
+    public const double Lama = 1.4, Jeda = 60; static readonly string[] sakelar = { "Jahil banget: nyala/mati", "Gerak sendiri: nyala/mati", "Boleh lihat layar: nyala/mati", "Tutup Coretan Hidup", "Penjarakan / lepaskan Claude" }; static readonly System.Diagnostics.Stopwatch jam = System.Diagnostics.Stopwatch.StartNew(); static double lalu = -1e9;
     public static Func<string, bool?> Menyala; public static Random Undi = new Random();
     public static bool Penting(string s) { return sakelar.Any(q => s == q || s == Kata.T(q)); }
     static string Acak(string s) { var h = s.ToCharArray(); for (int i = h.Length - 1; i > 0; i--) { int k = Undi.Next(i + 1); var c = h[i]; h[i] = h[k]; h[k] = c; } return new string(h); }
