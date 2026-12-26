@@ -25,6 +25,11 @@ RUMAH
 - Mereka bisa lapar, haus, capek, kotor, dan bosan, lalu pulang untuk mengurusnya sendiri.
 - Wallpaper gelap: mereka tidur. Wallpaper terang: mereka bangun. Bisa diganti menjadi menurut jam lewat ikon dekat jam.
 
+DESKTOP 3D
+- Klik kanan tokoh, lalu "Mainkan di desktop 3D". Kamu jadi dia dan berjalan di desktopmu sendiri.
+- Jalan dengan W A S D, lari Shift, lompat atau memanjat Spasi, masuk rumah E, ganti tokoh G, keluar Esc.
+- Jendela yang terbuka jadi bangunan. Hanya letak dan ukurannya yang dipakai; tulisan di permukaannya karangan.
+
 DUNIA BALOK (game 3D)
 - Klik dua kali folder "Dunia Balok" di desktop, lalu klik gerbangnya sekali untuk masuk ke dunia terakhirmu. "Ajak teman" membawa tokohmu ikut.
 - Tidak ada foldernya di desktop? Berarti portalnya ada di tepi kanan layar. Untuk memindahkannya, klik kanan ikon Coretan Hidup dekat jam, lalu "Pindahkan portal ke ikon di desktop".

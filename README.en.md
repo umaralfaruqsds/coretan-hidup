@@ -10,7 +10,7 @@ Put one of them in jail. They will find their own way out, then leave you a note
 
 [![Saga runs between the houses, climbs a window and enters the treehouse](docs/desktop-3d-en.gif)](docs/trailer-en.mp4)
 
-**New: the 3D desktop.** Pick a character and walk around your own desktop. [Watch the trailer](docs/trailer-en.mp4). It is in the source code already, but not in the 1.5.0 download yet.
+**New: the 3D desktop.** Pick a character and walk around your own desktop. [Watch the trailer](docs/trailer-en.mp4).
 
 ![Five block houses, five stick figures and a door to Desktop 2](docs/desktop-en.png)
 
@@ -45,11 +45,11 @@ You can also make your own, up to 40 at once.
 - **Drag and throw** a character, or right-click one to see every option.
 - **Put them in jail.** Right-click a character, then **Jail / release**. There are five ways out: drawing a door, sawing, digging, getting help from a friend, and floating the jail away with balloons. The first try does not always work.
 - **Save the video.** After an escape, right-click a character, then **Save the escape video**. There is also **Record a 15 second video**. You get a silent vertical MP4 in your Videos folder, ready to share.
-- **Play on the 3D desktop** (not in 1.5.0 yet). Right-click a character, then **Play on the 3D desktop**. Your open windows become buildings you can climb, the houses can be entered, and the other characters live there too. Press `G` to switch character.
+- **Play on the 3D desktop**. Right-click a character, then **Play on the 3D desktop**. Your open windows become buildings you can climb, the houses can be entered, and the other characters live there too. Press `G` to switch character.
 - **Click a house** to enter its 3D room. You only see characters who are really in there.
 - **Change your wallpaper.** A dark one sends them to bed, a bright one wakes them up.
 - **Click the door at the edge of the screen** to send one of them to the next virtual desktop. Add a desktop with `Ctrl + Windows + D`.
-- **Play Block World** (Dunia Balok), an original 3D block game. Open the **Dunia Balok** folder on the desktop, click the Pencil Gate once, and bring your characters along to dig, build, wire up ink machines and survive the night. In the latest code you can also play as one of them.
+- **Play Block World** (Dunia Balok), an original 3D block game. Open the **Dunia Balok** folder on the desktop, click the Pencil Gate once, and bring your characters along to dig, build, wire up ink machines and survive the night. You can also play as one of them.
 - **Open Doodle Paper** (Kertas Coretan), a drawing app where they can stand on the lines you draw and read what you write.
 
 ![Two rooms inside the 3D houses](docs/rumah-3d-en.png)

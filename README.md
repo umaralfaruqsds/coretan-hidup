@@ -10,7 +10,7 @@ Penjarakan salah satunya. Dia akan mencari cara kabur sendiri, lalu meninggalkan
 
 [![Saga berlari di antara rumah, memanjat jendela, lalu masuk rumah pohon](docs/desktop-3d.gif)](docs/trailer.mp4)
 
-**Baru: desktop 3D.** Pilih satu tokoh, lalu jalan-jalan di desktopmu sendiri. [Tonton trailernya](docs/trailer.mp4). Fitur ini sudah ada di kode, tetapi belum ada di unduhan 1.5.0.
+**Baru: desktop 3D.** Pilih satu tokoh, lalu jalan-jalan di desktopmu sendiri. [Tonton trailernya](docs/trailer.mp4).
 
 ![Lima rumah balok, lima tokoh garis, dan pintu ke Desktop 2](docs/desktop.png)
 
@@ -45,11 +45,11 @@ Kamu juga bisa membuat tokoh sendiri, paling banyak 40 sekaligus.
 - **Seret dan lempar** tokohnya, atau klik kanan untuk melihat semua pilihan.
 - **Penjarakan mereka.** Klik kanan tokoh, lalu **Penjarakan / lepaskan**. Ada lima cara kabur: menggambar pintu, menggergaji, menggali, dibantu teman, dan menerbangkan penjaranya dengan balon. Tidak selalu berhasil pada percobaan pertama.
 - **Simpan videonya.** Setelah ada yang kabur, klik kanan tokoh, lalu **Simpan video kaburnya**. Ada juga **Rekam video 15 detik**. Hasilnya MP4 tegak tanpa suara di folder Video, siap dibagikan.
-- **Main di desktop 3D** (belum ada di 1.5.0). Klik kanan tokoh, lalu **Mainkan di desktop 3D**. Jendela yang sedang terbuka menjadi bangunan yang bisa dipanjat, rumahnya bisa dimasuki, dan tokoh lain ikut hidup di sana. Tekan `G` untuk ganti tokoh.
+- **Main di desktop 3D**. Klik kanan tokoh, lalu **Mainkan di desktop 3D**. Jendela yang sedang terbuka menjadi bangunan yang bisa dipanjat, rumahnya bisa dimasuki, dan tokoh lain ikut hidup di sana. Tekan `G` untuk ganti tokoh.
 - **Klik rumahnya** untuk masuk ke ruangan 3D. Yang tampak di dalam hanya tokoh yang sungguh sedang ada di sana.
 - **Ganti wallpaper.** Wallpaper gelap membuat mereka tidur, wallpaper terang membangunkan mereka.
 - **Klik pintu di tepi layar** untuk mengirim satu tokoh ke desktop virtual berikutnya. Tambah desktop dengan `Ctrl + Windows + D`.
-- **Main Dunia Balok**, game balok 3D rancangan sendiri. Buka folder **Dunia Balok** di desktop, klik Gerbang Pensilnya sekali, lalu ajak tokohmu ikut menggali, membangun, merakit mesin tinta, dan bertahan malam. Di kode terbaru kamu juga bisa bermain sebagai salah satu tokohnya.
+- **Main Dunia Balok**, game balok 3D rancangan sendiri. Buka folder **Dunia Balok** di desktop, klik Gerbang Pensilnya sekali, lalu ajak tokohmu ikut menggali, membangun, merakit mesin tinta, dan bertahan malam. Kamu juga bisa bermain sebagai salah satu tokohnya.
 - **Buka Kertas Coretan**, aplikasi gambar tempat mereka bisa menginjak garis yang kamu buat dan membaca tulisanmu.
 
 ![Dua ruangan di dalam rumah 3D](docs/rumah-3d.png)

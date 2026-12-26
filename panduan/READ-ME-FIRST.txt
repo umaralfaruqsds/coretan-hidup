@@ -25,6 +25,11 @@ THINGS TO TRY
 - With more than one virtual desktop there is a door at the edge of the screen. Click it and one of them sneaks through.
   Add a desktop with Ctrl + Windows + D. Switch with Ctrl + Windows + arrow.
 
+3D DESKTOP
+- Right-click a character, then "Play on the 3D desktop". You become them and walk around your own desktop.
+- Walk with W A S D, run with Shift, jump or climb with Space, enter a house with E, switch character with G, leave with Esc.
+- Open windows become buildings. Only their position and size are used; the writing on them is made up.
+
 BLOCK WORLD (3D game)
 - Double-click the "Dunia Balok" folder on the desktop, then click the gate once to enter your latest world. "Invite friends" brings your characters along.
 - No folder on the desktop? Then the portal is at the right edge of the screen. To move it, right-click the Coretan Hidup icon near the clock and choose "Move the portal to a desktop icon".

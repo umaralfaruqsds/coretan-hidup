@@ -5,7 +5,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 [assembly: AssemblyTitle("Coretan Hidup Setup")] [assembly: AssemblyProduct("Coretan Hidup")] [assembly: AssemblyVersion(Pasang.Versi + ".0")] [assembly: AssemblyFileVersion(Pasang.Versi + ".0")]
 
 static class Pasang {
-    public const string Versi = "1.5.0", Nama = "Coretan Hidup", Kunci = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CoretanHidup", KunciBahasa = @"Software\CoretanHidup", Acara = "Local\\CoretanHidup-tutup";
+    public const string Versi = "1.6.0", Nama = "Coretan Hidup", Kunci = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CoretanHidup", KunciBahasa = @"Software\CoretanHidup", Acara = "Local\\CoretanHidup-tutup";
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Nama);
     static readonly string[] program = { "CoretanHidup.exe", "KertasCoretan.exe", "Rumah3D.exe", "DuniaBalok.exe", "Copot.exe" }, bacaan = { "BACA-DULU.txt", "READ-ME-FIRST.txt", "LISENSI-PIHAK-KETIGA.txt" };
     /// Yang dibuat pengguna. Tidak pernah dihapus kecuali ia memintanya saat mencopot.
