@@ -256,6 +256,17 @@ pub const KAMUS: &[(&str, &str)] = &[
     ("Zirah besi", "Iron armor"),
     ("Zirah kristal", "Crystal armor"),
     ("Mahkota fajar", "Dawn crown"),
+    ("Mau jadi siapa?", "Who do you want to be?"),
+    ("Penjelajah", "Explorer"),
+    ("kamu", "you"),
+    ("ikut main", "playing"),
+    ("Ganti tokoh: {}", "Switch character: {}"),
+    ("Kamera: dari belakang", "Camera: from behind"),
+    ("Kamera: dari mata", "Camera: first person"),
+    ("Kamera dari belakang atau dari mata", "Camera from behind or first person"),
+    ("Ganti tokoh yang kamu mainkan", "Switch the character you play"),
+    ("Gantian, ya. Aku ikut kamu.", "Let's swap. I'll follow you."),
+    ("V: ganti kamera. G: ganti tokoh.", "V: switch camera. G: switch character."),
 ];
 
 #[cfg(test)] mod tes { use super::*;

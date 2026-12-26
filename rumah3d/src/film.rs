@@ -1,0 +1,40 @@
+//! Bahan trailer: adegannya disimulasikan dan digambar bingkai demi bingkai oleh gamenya sendiri, bukan rekaman layar.
+//! `Rumah3D.exe --film catatan.txt 1920x1080 | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 60 -i - -vf vflip ...` Saat-saat pentingnya ditulis ke catatan.txt.
+use super::*; use crate::{dunia::Dunia, gambar::{Pelukis, Tampil}, sambung::Jendela}; use std::io::Write;
+const FPS: f32 = 60.0; const DT: f32 = 1.0 / FPS;
+struct Rol { keluar: std::io::StdoutLock<'static>, n: u32, catatan: String, l: i32, t: i32, tegak: bool }
+impl Rol {
+    fn tanda(&mut self, s: &str) { self.catatan += &format!("{s} {:.3}\n", self.n as f32 / FPS); }
+    fn jepret(&mut self, p: &mut Pelukis, d: &dyn Panggung, mata: Vec3, lihat: Vec3, petunjuk: &'static str) -> bool { self.n += 1; let b = p.lukis(d, &Tampil { mata, lihat, pudar: 1.0, nama: " ", petunjuk: crate::bahasa::t(petunjuk), bantuan: "", pemain: None, skala: if self.tegak { self.l as f32 / 1080.0 * 2.0 } else { self.t as f32 / 720.0 * 1.15 } }, (self.l, self.t), true).unwrap(); self.keluar.write_all(&b).is_ok() }
+}
+fn halus(x: f32) -> f32 { let x = x.clamp(0.0, 1.0); x * x * x * (x * (x * 6.0 - 15.0) + 10.0) }
+fn siapkan(malam: bool, geng: &[Ciri]) -> Halaman {
+    let mut h = Halaman::baru(); let mut t = contoh(); t.jendela = vec![Jendela { x0: 160.0, x1: 1060.0, atas: 90.0, bawah: 700.0, tab: true }, Jendela { x0: 960.0, x1: 1500.0, atas: 260.0, bawah: 660.0, tab: false }]; for r in &mut t.rumah { r.terang = true; } h.susun(t, malam); h.daftar = geng.iter().enumerate().map(|(i, c)| (i as u32, *c)).collect();
+    h.atur(&geng.iter().enumerate().map(|(i, c)| Luar { id: i as u32, c: *c, x: 0.12 + 0.19 * i as f32, emosi: 1, dari: None, tuju: None }).collect::<Vec<_>>()); h
+}
+fn taruh(h: &mut Halaman, i: usize, p: Vec3, hadap: f32, diam: f32) { let c = h.warga[i].o.c; let w = &mut h.warga[i]; w.o = Orang::baru(c, p, hadap); w.o.emosi = 1; w.niat = Niat::Diam(diam); w.jalur.clear(); }
+fn maju(h: &mut Halaman, m: Masukan) { h.langkah(DT / 2.0, m, false); h.langkah(DT / 2.0, Masukan { lompat: false, pakai: false, lain: false, ..m }, false); }
+
+pub fn film(p: &mut Pelukis, geng: &[Ciri], catatan: &str, l: i32, t: i32) {
+    let mut r = Rol { keluar: std::io::stdout().lock(), n: 0, catatan: String::new(), l, t, tegak: t > l }; let tegak = r.tegak; let diam = Masukan::default(); p.mutu = 0; p.malam = 0.0; p.lampu = 1.0; let j = if tegak { 1.35 } else { 1.0 };
+    // 1. dari depan, seperti desktop yang datar, lalu turun ke barisan tokohnya
+    r.tanda("turun"); let mut h = siapkan(false, geng); p.pasang_halaman(&h.jala); h.buka_pilih(Some(3)); for _ in 0..60 { h.langkah(DT, diam, false); } let (a, b) = if tegak { (vec3(0.0, 4.6, 40.0), vec3(0.0, 2.2, 18.6)) } else { (vec3(0.0, 4.0, 23.5), vec3(0.0, 1.75, 14.2)) }; let (la, lb) = (vec3(0.0, 4.2, 0.0), vec3(0.0, if tegak { 1.7 } else { 1.35 }, 8.0));
+    for n in 0..(5.3 * FPS) as i32 { let s = n as f32 * DT; if n == 168 || n == 216 { h.geser(-1); r.tanda("geser"); } if n == 288 { r.tanda("pilih"); } maju(&mut h, diam); let q = halus(s / 2.4); if !r.jepret(p, &h, a.lerp(b, q), la.lerp(lb, q), if s > 2.4 { "A dan D  Pilih tokoh     Enter  Main" } else { "" }) { return; } }
+    // 2. berlari di antara rumah, memanjat jendela, lalu duduk di atasnya bersama Daun
+    r.tanda("lari"); let mut h = siapkan(false, geng); h.jadi(1); taruh(&mut h, 1, vec3(-0.6, 0.0, 11.6), std::f32::consts::PI, 0.0); h.warga[1].o.v = Vec2::new(0.0, -3.0); taruh(&mut h, 0, vec3(0.9, 0.0, 6.6), -1.2, 9.0); taruh(&mut h, 3, vec3(-5.2, 0.0, 4.6), 0.9, 9.0); taruh(&mut h, 4, vec3(2.6, 0.0, 4.4), -0.6, 9.0); h.bola = Bola::baru(vec3(-1.9, 0.3, 7.0)); let g = h.tangga[0]; let q = vec3(g.kaki.x + if tegak { 1.05 } else { 1.7 }, g.atas, -7.6); taruh(&mut h, 2, q, 0.0, 60.0); h.warga[2].o.pose = Pose::Duduk { p: q + Vec3::Y * 0.06, hadap: 0.0 };
+    let titik = [vec3(-3.3, 0.0, 3.2), vec3(-3.75, 0.0, -3.8), g.kaki, g.kaki - Vec3::Z * 3.0]; let mut ke = 0; let mut k = Kamera::baru(&h); k.mau = (0.12, 0.2, 5.0 * j); for _ in 0..200 { let m = k.mau; k.langkah(&h, (0.0, 0.0), DT); k.mau = m; } let mut atas: Option<i32> = None; let mut manjat = false;
+    for n in 0..(16.0 * FPS) as i32 { let o = h.warga[1].o.p; if n == 34 { h.warga[0].o.lambai = 1.8; h.warga[0].kata = Some(("Ayo main bola!", 1.9)); r.tanda("sapa"); } if n == 60 { h.warga[3].o.lambai = 1.6; }
+        let m = if let Some(a) = atas { if a == 26 { let w = &mut h.warga[1]; w.o.pose = Pose::Duduk { p: o + Vec3::Y * 0.06, hadap: 0.0 }; h.warga[2].kata = Some(("Dari sini kelihatan semua!", 2.6)); r.tanda("duduk"); } diam } else { let d = titik[ke] - o; if ke < 3 && vec3(d.x, 0.0, d.z).length() < 0.4 { ke += 1; } let d = titik[ke] - o; let naik = h.warga[1].panjat.is_some(); Masukan { arah: if ke == 3 { Vec2::new(0.0, -1.0) } else { Vec2::new(d.x, d.z).normalize_or_zero() }, lari: true, lompat: !naik && h.warga[1].sentuh.is_some() && ke == 3, ..diam } };
+        maju(&mut h, m); if !manjat && h.warga[1].panjat.is_some() { manjat = true; r.tanda("panjat"); } if atas.is_none() && h.warga[1].panjat.is_none() && o.y > g.atas - 0.6 { atas = Some(0); r.tanda("atas"); }
+        let mau = if let Some(a) = &mut atas { *a += 1; let q = halus(*a as f32 * DT / 2.6); (0.5 + (std::f32::consts::PI - 0.38 - 0.5) * q, 0.1 + 0.2 * q, (4.6 - 0.9 * q) * j) } else if manjat { (0.5, 0.06, 5.0 * j) } else { (0.12, 0.2, 5.0 * j) }; k.mau = mau; k.langkah(&h, (0.0, 0.0), DT); k.mau = mau; if !r.jepret(p, &h, k.mata(), k.lihat(), "") { return; } if atas.is_some_and(|a| a > (4.0 * FPS) as i32) { break; } }
+    // 3. naik tangga rumah pohon dan masuk
+    r.tanda("pintu"); let mut h = siapkan(false, geng); h.jadi(1); let q = h.kaki_pintu[2]; taruh(&mut h, 1, q + vec3(0.1, 0.0, 2.4), std::f32::consts::PI, 0.0); taruh(&mut h, 4, q + vec3(2.4, 0.0, 1.4), -1.9, 9.0); taruh(&mut h, 0, q + vec3(-3.6, 0.0, 0.8), 1.2, 9.0); taruh(&mut h, 2, vec3(-9.0, 0.0, 6.0), 1.2, 20.0); taruh(&mut h, 3, q + vec3(4.4, 0.0, 0.2), -1.4, 9.0); h.warga[4].o.lambai = 1.8; let mau = (-0.42, 0.16, 4.6 * j); let mut k = Kamera::baru(&h); k.mau = mau; for _ in 0..200 { k.langkah(&h, (0.0, 0.0), DT); k.mau = mau; } let mut sampai = 0;
+    for _ in 0..(6.0 * FPS) as i32 { let di = h.di_pintu(1).is_some(); if di { sampai += 1; } if sampai > 34 { break; } let x = h.pintu[2].unwrap().x - h.warga[1].o.p.x; maju(&mut h, Masukan { arah: if sampai > 10 { Vec2::ZERO } else { Vec2::new(x, -1.0) }, ..diam }); k.langkah(&h, (0.0, 0.0), DT); k.mau = mau; if !r.jepret(p, &h, k.mata(), k.lihat(), if di { "E  Masuk rumah" } else { "" }) { return; } }
+    // 4. di dalam rumah
+    r.tanda("dalam"); let mut g = geng.to_vec(); g.swap(1, 2); let mut d = Dunia::baru(2, &g); p.pasang_ruang(&d); let mut k = crate::Kamera::baru(&d); if tegak { k.mau.2 = 10.5; } k.mau.0 = 0.55; for _ in 0..45 { k.langkah(&d, DT); }
+    for n in 0..(3.4 * FPS) as i32 { k.mau.0 = 0.55 - 0.35 * n as f32 * DT / 3.4; for _ in 0..2 { d.langkah(DT / 2.0, Masukan { arah: if n < 70 { Vec2::new(0.35, 1.0) } else { Vec2::ZERO }, ..diam }); } k.langkah(&d, DT); let m = k.mata(); crate::dinding(p, &d, m, if n == 0 { 9.0 } else { DT }); if !r.jepret(p, &d, m, k.pusat.x, "") { return; } }
+    // 5. malam: menyusuri rumah-rumah yang lampunya menyala; sisanya untuk tulisan penutup
+    r.tanda("malam"); p.tampak = [1.0; 4]; p.malam = 1.0; let mut h = siapkan(true, geng); p.pasang_halaman(&h.jala); for (i, x) in [-12.0f32, -9.6, -1.6, 2.6, 5.4].iter().enumerate() { taruh(&mut h, i, vec3(*x, 0.0, 5.6 + (i % 2) as f32 * 0.7), 0.5, if i == 4 { 0.1 } else { 20.0 }); } h.warga[1].o.lambai = 2.0; { let q = h.warga[3].o.p; h.warga[3].o.pose = Pose::Duduk { p: q + Vec3::Y * 0.06, hadap: 0.2 }; }
+    for n in 0..(6.6 * FPS) as i32 { let s = n as f32 * DT; if n == 210 { r.tanda("penutup"); } maju(&mut h, diam); let x = -13.0 + 13.0 * halus((s + 0.9) / 7.0); if !r.jepret(p, &h, vec3(x, 2.3, 12.4 + (j - 1.0) * 6.0), vec3(x + 1.6, 2.1, 0.0), "") { return; } }
+    r.tanda("habis"); let _ = r.keluar.flush(); let _ = std::fs::write(catatan, &r.catatan);
+}

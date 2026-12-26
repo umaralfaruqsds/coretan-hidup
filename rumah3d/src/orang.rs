@@ -22,22 +22,23 @@ pub const EMOSI: [&str; 16] = ["tenang", "senang", "sedih", "kesal", "kaget", "c
 #[derive(Clone, Copy, Default)] struct Kaki { p: Vec3, dari: Vec3, ke: Vec3, t: f32, lama: f32, ayun: bool }
 
 pub struct Orang {
-    pub c: Ciri, pub p: Vec3, pub v: Vec2, pub hadap: f32, pub mau: Vec2, pub pose: Pose, pub lambai: f32, pub lihat: Option<Vec3>, pub vy: f32, pub waktu: f32, pub laku: Laku, pub porsi: f32, pub emosi: u8, tunduk: Pegas, pegang: f32,
+    pub c: Ciri, pub p: Vec3, pub v: Vec2, pub hadap: f32, pub mau: Vec2, pub pose: Pose, pub lambai: f32, pub lihat: Option<Vec3>, pub vy: f32, /** tinggi pijakan di bawahnya; di dalam rumah selalu 0 */ pub tanah: f32, /** sedang memanjat: ayunan tangan dan kakinya */ pub panjat: Option<f32>, pub waktu: f32, pub laku: Laku, pub porsi: f32, pub emosi: u8, tunduk: Pegas, pegang: f32,
     kaki: [Kaki; 2], pinggul: Pegas3, condong: Pegas, miring: Pegas, badan: Pegas, tangan: [Pegas3; 2], kepala: Pegas, bobot: f32, giliran: usize, kedip: f32, syal: [Pegas3; 4], hadap_pose: f32, mendarat: Pegas,
 }
 const PAHA: f32 = 0.41; const PINGGUL: f32 = 0.848;
 
 impl Orang {
     pub fn baru(c: Ciri, p: Vec3, hadap: f32) -> Self {
-        let mut o = Orang { c, p, v: Vec2::ZERO, hadap, mau: Vec2::ZERO, pose: Pose::Berdiri, lambai: 0.0, lihat: None, vy: 0.0, laku: Laku::Diam, porsi: 1.0, emosi: 0, tunduk: Default::default(), pegang: 0.0, waktu: c.warna as f32 % 7.0, kaki: Default::default(), pinggul: Pegas3 { x: p + Vec3::Y * PINGGUL, v: Vec3::ZERO }, condong: Default::default(), miring: Default::default(), badan: Default::default(), tangan: [Pegas3 { x: p + Vec3::Y * 0.8, v: Vec3::ZERO }; 2], kepala: Default::default(), bobot: 0.0, giliran: 0, kedip: 2.0, syal: [Pegas3 { x: p + Vec3::Y * 1.2, v: Vec3::ZERO }; 4], hadap_pose: hadap, mendarat: Default::default() };
+        let mut o = Orang { c, p, v: Vec2::ZERO, hadap, mau: Vec2::ZERO, pose: Pose::Berdiri, lambai: 0.0, lihat: None, vy: 0.0, tanah: p.y, panjat: None, laku: Laku::Diam, porsi: 1.0, emosi: 0, tunduk: Default::default(), pegang: 0.0, waktu: c.warna as f32 % 7.0, kaki: Default::default(), pinggul: Pegas3 { x: p + Vec3::Y * PINGGUL, v: Vec3::ZERO }, condong: Default::default(), miring: Default::default(), badan: Default::default(), tangan: [Pegas3 { x: p + Vec3::Y * 0.8, v: Vec3::ZERO }; 2], kepala: Default::default(), bobot: 0.0, giliran: 0, kedip: 2.0, syal: [Pegas3 { x: p + Vec3::Y * 1.2, v: Vec3::ZERO }; 4], hadap_pose: hadap, mendarat: Default::default() };
         for i in 0..2 { let r = o.rehat(i); o.kaki[i] = Kaki { p: r, dari: r, ke: r, t: 1.0, lama: 0.3, ayun: false }; } o
     }
     pub fn depan(&self) -> Vec3 { Vec3::new(self.hadap.sin(), 0.0, self.hadap.cos()) }
     fn kanan(&self) -> Vec3 { let d = self.depan(); Vec3::new(-d.z, 0.0, d.x) }
     fn sisi(i: usize) -> f32 { if i == 0 { -1.0 } else { 1.0 } }
-    fn rehat(&self, i: usize) -> Vec3 { Vec3::new(self.p.x, 0.0, self.p.z) + self.kanan() * 0.115 * Self::sisi(i) }
-    pub fn di_tanah(&self) -> bool { self.p.y <= 0.0 && self.vy <= 0.0 }
-    pub fn lompat(&mut self) { if self.di_tanah() && self.pose == Pose::Berdiri { self.vy = 3.9; self.p.y = 0.001; } }
+    fn rehat(&self, i: usize) -> Vec3 { Vec3::new(self.p.x, self.tanah, self.p.z) + self.kanan() * 0.115 * Self::sisi(i) }
+    pub fn di_tanah(&self) -> bool { self.p.y <= self.tanah && self.vy <= 0.0 && self.panjat.is_none() }
+    pub fn lompat(&mut self) { self.lompat_kuat(3.9); }
+    pub fn lompat_kuat(&mut self, v: f32) { if self.di_tanah() && self.pose == Pose::Berdiri { self.vy = v; self.p.y = self.tanah + 0.001; } }
     pub fn bobot(&self) -> f32 { self.bobot }
     pub fn bangun(&mut self) { self.pose = Pose::Berdiri; }
     #[cfg(test)] pub fn tapak(&self) -> [(Vec3, bool); 2] { [(self.kaki[0].p, self.kaki[0].ayun), (self.kaki[1].p, self.kaki[1].ayun)] }
@@ -48,15 +49,17 @@ impl Orang {
         let mau = if berdiri { self.mau } else { Vec2::ZERO }; let lama = self.v; let k = 1.0 - (-(if mau.length() > 0.1 { 9.0 } else { 12.0 }) * dt).exp(); self.v += (mau - self.v) * k; let laju = self.v.length();
         if laju > 0.15 && mau.length() > 0.1 { let t = mau.x.atan2(mau.y); let d = putar_ke(self.hadap, t); self.hadap += d * (1.0 - (-11.0 * dt).exp()); }
         if berdiri { self.p.x += self.v.x * dt; self.p.z += self.v.y * dt; }
-        let udara = !self.di_tanah(); if udara { self.vy -= 11.5 * dt; self.p.y += self.vy * dt; if self.p.y <= 0.0 { self.p.y = 0.0; self.mendarat.v -= self.vy.abs() * 0.55; self.vy = 0.0; for i in 0..2 { let r = self.rehat(i) + Vec3::new(self.v.x, 0.0, self.v.y) * 0.06; self.kaki[i] = Kaki { p: r, dari: r, ke: r, t: 1.0, lama: 0.3, ayun: false }; } } }
+        let udara = !self.di_tanah() && self.panjat.is_none(); if udara { self.vy -= 11.5 * dt; self.p.y += self.vy * dt; if self.p.y <= self.tanah { self.p.y = self.tanah; self.mendarat.v -= self.vy.abs().min(8.0) * 0.55; self.vy = 0.0; for i in 0..2 { let r = self.rehat(i) + Vec3::new(self.v.x, 0.0, self.v.y) * 0.06; self.kaki[i] = Kaki { p: r, dari: r, ke: r, t: 1.0, lama: 0.3, ayun: false }; } } }
         self.mendarat.ke(0.0, 13.0, dt);
         let depan = self.depan(); let kanan = self.kanan(); let maju = Vec3::new(self.v.x, 0.0, self.v.y);
         match self.pose { Pose::Duduk { p, hadap } | Pose::Tidur { p, hadap } | Pose::Ayun { p, hadap } => { let t = 1.0 - (-7.0 * dt).exp(); self.hadap += putar_ke(self.hadap, hadap) * t; self.hadap_pose = hadap; let g = (Vec2::new(p.x - self.p.x, p.z - self.p.z) * t).clamp_length_max(3.4 * dt); self.p.x += g.x; self.p.z += g.y; } _ => {} }
 
         // ---- kaki: melangkah hanya kalau tertinggal, dan satu kaki selalu menahan badan (kecuali berlari)
-        if self.p.y > 0.0 { for i in 0..2 { let s = Self::sisi(i); let t = self.p + kanan * 0.12 * s + depan * (0.12 * s) + Vec3::Y * 0.06; let k = 1.0 - (-16.0 * dt).exp(); self.kaki[i].p += (t - self.kaki[i].p) * k; self.kaki[i].ayun = true; self.kaki[i].t = 1.0; } }
+        let melayang = self.p.y > self.tanah || self.panjat.is_some(); if melayang { for i in 0..2 { let s = Self::sisi(i); let t = self.p + kanan * 0.12 * s + if let Some(f) = self.panjat { depan * 0.2 + Vec3::Y * (0.24 + 0.2 * (f + s * 1.57).sin()) } else { depan * (0.12 * s) + Vec3::Y * 0.06 }; let k = 1.0 - (-16.0 * dt).exp(); self.kaki[i].p += (t - self.kaki[i].p) * k; self.kaki[i].ayun = true; self.kaki[i].t = 1.0; self.kaki[i].ke = self.kaki[i].p; } }
         else if berdiri {
-            for i in 0..2 { if self.kaki[i].ayun { let lead = maju * 0.115; let tuju = self.rehat(i) + lead + maju * self.kaki[i].lama * (1.0 - self.kaki[i].t); let k = &mut self.kaki[i]; k.t = (k.t + dt / k.lama).min(1.0); if k.t < 0.85 { k.ke = tuju; } let e = lembut(k.t); k.p = k.dari.lerp(k.ke, e); k.p.y = (k.t * std::f32::consts::PI).sin() * (0.07 + 0.05 * (laju / 2.0).min(1.5)); if k.t >= 1.0 { k.p = k.ke; k.p.y = 0.0; k.ayun = false; } } }
+            // baru sampai di pijakan yang jauh dari sebelumnya: kakinya ikut ke sana, tidak tertinggal di pijakan lama
+            for i in 0..2 { let r = self.rehat(i); let tanah = self.tanah; let k = &mut self.kaki[i]; k.ke.y = tanah; if (k.p.y - tanah).abs() > 0.45 || (k.p - r).length() > 1.3 { *k = Kaki { p: r, dari: r, ke: r, ayun: false, ..*k }; } }
+            for i in 0..2 { if self.kaki[i].ayun { let lead = maju * 0.115; let tuju = self.rehat(i) + lead + maju * self.kaki[i].lama * (1.0 - self.kaki[i].t); let k = &mut self.kaki[i]; k.t = (k.t + dt / k.lama).min(1.0); if k.t < 0.85 { k.ke = tuju; } let e = lembut(k.t); k.p = k.dari.lerp(k.ke, e); k.p.y += (k.t * std::f32::consts::PI).sin() * (0.07 + 0.05 * (laju / 2.0).min(1.5)); if k.t >= 1.0 { k.p = k.ke; k.ayun = false; } } }
             let batas = 0.05 + 0.088 * laju; let mut urut = [self.giliran, 1 - self.giliran]; if laju < 0.1 { let j = |i: usize| (self.kaki[i].p - self.rehat(i)).length(); if j(1) > j(0) { urut = [1, 0]; } else { urut = [0, 1]; } }
             // berlari: kaki belakang lepas sebelum tungkainya tertarik
             for i in urut { let lain = &self.kaki[1 - i]; let boleh = !lain.ayun || (laju > 2.4 && lain.t > 0.62) || (laju > 2.0 && Vec2::new(self.kaki[i].p.x - self.pinggul.x.x, self.kaki[i].p.z - self.pinggul.x.z).length() > 0.42); let g = self.rehat(i) - self.kaki[i].p; let j = if laju > 0.25 { let n = maju / laju; let b = g.dot(n); b.max((g - n * b).length() - 0.10) } else { g.length() + 0.0 }; if !self.kaki[i].ayun && boleh && j > batas { let lama = (0.34 - 0.075 * laju).max(0.17); let ke = self.rehat(i) + maju * 0.2; let k = &mut self.kaki[i]; k.dari = k.p; k.ke = ke; k.t = 0.0; k.lama = lama; k.ayun = true; self.giliran = 1 - i; break; } }
@@ -71,15 +74,15 @@ impl Orang {
         let napas = (self.waktu * 1.9).sin() * 0.006; let tinggi = PINGGUL - 0.03 - renggang * renggang * 0.13 + self.mendarat.x.max(-0.3) + napas; let mut tuju = Vec3::new(self.p.x, self.p.y + tinggi, self.p.z) + geser;
         let b = lembut(self.bobot);
         match self.pose { Pose::Duduk { p, .. } | Pose::Ayun { p, .. } => { tuju = tuju.lerp(p + Vec3::Y * 0.12, b); } Pose::Tidur { p, .. } => { tuju = tuju.lerp(p + Vec3::Y * 0.13, b); } _ => {} }
-        let cepat = if matches!(self.pose, Pose::Ayun { .. }) { 40.0 } else { 22.0 }; if berdiri && self.p.y > 0.0 { self.pinggul.x = self.pinggul.x.lerp(tuju, 1.0 - (-40.0 * dt).exp()); self.pinggul.v = Vec3::ZERO; } else { // sumbu datar dikunci ke badan, tinggi yang memegas
+        let cepat = if matches!(self.pose, Pose::Ayun { .. }) { 40.0 } else { 22.0 }; if berdiri && melayang { self.pinggul.x = self.pinggul.x.lerp(tuju, 1.0 - (-40.0 * dt).exp()); self.pinggul.v = Vec3::ZERO; } else { // sumbu datar dikunci ke badan, tinggi yang memegas
             let y = { let mut g = Pegas { x: self.pinggul.x.y, v: self.pinggul.v.y }; g.ke(tuju.y, cepat, dt); g }; let h = 1.0 - (-34.0 * dt).exp(); self.pinggul.x += (tuju - self.pinggul.x) * h; self.pinggul.x.y = y.x; self.pinggul.v.y = y.v; }
         // kaki tidak boleh lebih panjang dari tungkainya
-        if berdiri && self.p.y <= 0.0 { for i in 0..2 { if self.kaki[i].ayun { continue; } let s = self.pinggul.x + kanan * 0.07 * Self::sisi(i); let f = self.kaki[i].p + Vec3::Y * 0.05; let d = Vec2::new(s.x - f.x, s.z - f.z).length(); let paling = ((PAHA * 2.0 - 0.012).powi(2) - d * d).max(0.04).sqrt() + f.y; if s.y > paling { self.pinggul.x.y -= s.y - paling; } } }
+        if berdiri && !melayang { for i in 0..2 { if self.kaki[i].ayun { continue; } let s = self.pinggul.x + kanan * 0.07 * Self::sisi(i); let f = self.kaki[i].p + Vec3::Y * 0.05; let d = Vec2::new(s.x - f.x, s.z - f.z).length(); let paling = ((PAHA * 2.0 - 0.012).powi(2) - d * d).max(0.04).sqrt() + f.y; if s.y > paling { self.pinggul.x.y -= s.y - paling; } } }
         // ---- kepala dan tangan
         let mut toleh = 0.0; if matches!(self.laku, Laku::Hp | Laku::Laptop | Laku::Buku | Laku::Makan | Laku::Minum) { toleh = if (self.waktu * 0.31).sin() > 0.86 { 0.5 } else { 0.0 }; } else if let Some(t) = self.lihat { let d = t - self.p; if d.length() > 0.3 { toleh = putar_ke(self.hadap, d.x.atan2(d.z)).clamp(-1.1, 1.1); } } else if laju < 0.1 { toleh = (self.waktu * 0.43).sin() * 0.5 * (self.waktu * 0.17).cos(); } self.kepala.ke(toleh, 7.0, dt);
         let ayun = [(self.kaki[1].p - self.p).dot(depan), (self.kaki[0].p - self.p).dot(depan)]; self.badan.ke((ayun[0] - ayun[1]) * 0.35, 14.0, dt);
         let (_, atas, bd, bk) = self.rangka(); for i in 0..2 { let s = Self::sisi(i); let bahu = atas - Vec3::Y * 0.03 + bk * 0.105 * s; let lari = (laju / 3.2).min(1.0); let mut t = bahu + Vec3::Y * (-0.56 + 0.22 * lari) + bk * 0.065 * s + bd * (0.05 + ayun[i] * (1.15 + 0.3 * lari) + 0.12 * lari);
-            if self.p.y > 0.0 { t = bahu + bk * 0.38 * s + Vec3::Y * (0.12 + self.vy * 0.05); } if self.lambai > 0.0 && i == 1 { t = bahu + bk * (0.2 + 0.13 * (self.waktu * 12.0).sin()) + Vec3::Y * 0.46; }
+            if let Some(f) = self.panjat { t = bahu + bd * 0.3 + bk * 0.1 * s + Vec3::Y * (0.27 + 0.2 * (f - s * 1.57).sin()); } else if melayang { t = bahu + bk * 0.38 * s + Vec3::Y * (0.12 + self.vy.clamp(-7.0, 7.0) * 0.05); } if self.lambai > 0.0 && i == 1 { t = bahu + bk * (0.2 + 0.13 * (self.waktu * 12.0).sin()) + Vec3::Y * 0.46; }
             match self.pose { Pose::Duduk { .. } => t = t.lerp(self.pinggul.x + bd * 0.34 + bk * 0.1 * s + Vec3::Y * 0.1, b), Pose::Ayun { .. } => t = t.lerp(atas + bk * 0.27 * s + bd * 0.1 + Vec3::Y * 0.22, b), Pose::Tidur { .. } => t = t.lerp(self.pinggul.x + bk * 0.2 * s + Vec3::Y * 0.06, b), _ => {} } if let Some(h) = self.genggam(i) { t = t.lerp(h, lembut(self.pegang) * if berdiri { 1.0 } else { b }); }
             self.tangan[i].x += Vec3::new(self.v.x, 0.0, self.v.y) * dt; self.tangan[i].ke(t, if matches!(self.pose, Pose::Ayun { .. }) { 40.0 } else { 20.0 }, dt); }
         if self.c.hias == Hias::Syal || self.c.hias == Hias::Ikat { let (_, atas, bd, _) = self.rangka(); let mut lalu = if self.c.hias == Hias::Syal { atas - bd * 0.12 } else { self.titik_kepala().0 - self.arah_kepala() * 0.22 + Vec3::Y * 0.07 }; for (i, s) in self.syal.iter_mut().enumerate() { let t = lalu - bd * 0.045 - Vec3::Y * 0.085 + Vec3::Y * (self.waktu * 3.0 + i as f32).sin() * 0.006; s.ke(t, 15.0 - i as f32 * 1.5, dt); let d = s.x - lalu; if d.length() > 0.12 { s.x = lalu + d.normalize() * 0.12; } lalu = s.x; } }
@@ -110,7 +113,7 @@ impl Orang {
     pub fn gambar(&self, j: &mut Jala) {
         let c = w(self.c.warna); let sepatu = w(0xf4efe2); let gelap = w(0x20242b); let (pin, atas, bd, bk) = self.rangka(); let b = lembut(self.bobot); let depan = self.depan();
         for i in 0..2 { let s = Self::sisi(i); let pangkal = pin + bk * 0.07 * s; let mut t = self.kaki[i].p + Vec3::Y * 0.05; let mut lutut = depan + Vec3::Y * 0.25;
-            match self.pose { Pose::Duduk { p, .. } => t = t.lerp(Vec3::new(p.x, 0.05, p.z) + depan * 0.42 + bk * 0.09 * s, b), Pose::Ayun { p, .. } => { t = t.lerp(p + depan * 0.42 + bk * 0.09 * s - Vec3::Y * 0.3, b) } Pose::Tidur { p, .. } => { t = t.lerp(p + depan * 0.76 + bk * 0.09 * s + Vec3::Y * 0.1, b); lutut = Vec3::Y; } _ => {} }
+            match self.pose { Pose::Duduk { p, .. } => t = t.lerp(Vec3::new(p.x, self.tanah + 0.05, p.z) + depan * 0.42 + bk * 0.09 * s, b), Pose::Ayun { p, .. } => { t = t.lerp(p + depan * 0.42 + bk * 0.09 * s - Vec3::Y * 0.3, b) } Pose::Tidur { p, .. } => { t = t.lerp(p + depan * 0.76 + bk * 0.09 * s + Vec3::Y * 0.1, b); lutut = Vec3::Y; } _ => {} }
             let (l, t) = Self::siku(pangkal, t, PAHA, lutut); j.kapsul(pangkal, l, 0.062, 0.056, c); j.kapsul(l, t, 0.056, 0.05, c); let angkat = if self.kaki[i].ayun { (1.0 - self.kaki[i].t) * 0.09 } else { 0.0 }; let ujung = if let Pose::Tidur { .. } = self.pose { depan.lerp(Vec3::Y, b) } else { depan }; j.kapsul(t - ujung * 0.03 - Vec3::Y * 0.004, t + ujung * 0.115 - Vec3::Y * angkat * 0.4, 0.055, 0.05, sepatu); }
         j.kapsul(pin, pin + (atas - pin) * 0.96, 0.112, 0.098, c);
         for i in 0..2 { let s = Self::sisi(i); let bahu = atas - (atas - pin) * 0.06 + bk * 0.105 * s; let (l, t) = Self::siku(bahu, self.tangan[i].x, 0.29, -bd * 0.9 + bk * s * 0.22 - Vec3::Y * 0.4); j.kapsul(bahu, l, 0.052, 0.046, c); j.kapsul(l, t, 0.046, 0.044, c); j.bola(t, 0.056, c); }

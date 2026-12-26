@@ -301,7 +301,6 @@ public partial class Tokoh : Benda {
             if (w.Bacaan != null && !w.Bacaan.Selesai && sudahBaca != w.Bacaan) { yield return Membaca(w.Bacaan); yield return Tunggu(.05); continue; }
             if (PerluTidur && w.Pencuri == null) { yield return TidurMalam(); yield return null; continue; }
             if (w.Pencuri == null && (paksa >= 0 || w.Waktu > jedaUrus) && Perlu(.75) >= 0) { var singgah = RumahSinggah(); if (singgah != null) { yield return Mengurus(singgah); yield return null; continue; } }
-            if (w.Menganggur > 90 && w.Waktu > 90) { yield return Tidur(); continue; }
             if (rencana.Count > 0) { menjalankan = true; langkahKini = rencana.Dequeue(); yield return Jalankan(langkahKini); menjalankan = false; laju = 16; yield return Tunggu(.1); continue; }
             var pilih = new List<KeyValuePair<double, Func<IEnumerator>>>(); Action<double, Func<IEnumerator>> tambah = (b, f) => pilih.Add(new KeyValuePair<double, Func<IEnumerator>>(b, f));
             var bola = w.Bola; var tangga = w.Tangga; var dekat = w.Tokohs.Where(t => t != this && !t.Sibuk && !t.AdaRencana && t.Di.Id == Di.Id && t.X >= Di.X0 && t.X <= Di.X1 && Math.Abs(t.X - X) < 520).ToList(); var lawan = dekat.Count > 0 ? dekat[w.R.Next(dekat.Count)] : null;
@@ -342,11 +341,6 @@ public partial class Tokoh : Benda {
         laju = 16; mau = Diri;
     }
     public IEnumerator Lambai() { Catat("lambai"); double t = 1.6; laju = 20; while (t > 0) { t -= dt; double s = Math.Sin(w.Waktu * 13); berat = 2.5; mau = P(-.05 + .02 * s, .1 + .04 * s, .13, .06, -.13, .1, 2.55 + .12 * s, .4 + .55 * s, -.2, .35); yield return null; } }
-    IEnumerator Tidur() {
-        Catat("tidur"); mau = Duduk; yield return Tunggu(1); tidur = 1; mau = P(.25, .7, 1.62, .15, 1.45, .3, .5, .3, .35, .3);
-        while (w.Menganggur > 5 && Di != null) yield return null;
-        tidur = 0; mau = Loncat; yield return Tunggu(.35); mau = Diri; yield return Tunggu(.3);
-    }
     IEnumerator Jatuh() {
         urusUdara = true; laju = 14; double lama = 0;
         while (Di == null) { lama += dt; double s = Math.Sin(w.Waktu * 17) * Math.Min(1, lama * 3); mau = P(-.05, .1, .5 + .4 * s, .7, -.4 + .4 * s, .6, 2.3 + .6 * s, .3, 2.3 - .6 * s, .3); yield return null; }

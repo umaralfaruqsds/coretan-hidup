@@ -93,8 +93,11 @@ public partial class Tokoh {
         if (h > 70) { laju = 26; while (Y > tuju) { Y = Math.Max(tuju, Y - 105 * dt); fase = Y / 14; double s = Math.Sin(fase); mau = P(.12, -.3, .75 + .5 * s, 1.35, .75 - .5 * s, 1.35, 2.3 - .45 * s, .6, 2.3 + .45 * s, .6); yield return null; } } // rumah pohon: dipanjat dulu
         else if (h > 4) { laju = 22; mau = Jongkok; yield return Tunggu(.14); mau = Loncat; while (q < 1) { q = Math.Min(1, q + dt / .36); Y = dasar - h * q - 70 * q * (1 - q); yield return null; } }
         Y = tuju; laju = 16; mau = Diri; yield return Tunggu(.24); q = 0; while (q < 1) { q = Math.Min(1, q + dt / .55); dalam = q; Langkahkan(60 * dt, false); yield return null; }
-        // ---- di dalam. Tidak terlihat di desktop karena memang tidak ada di sana.
-        DiRumah = r.Ke; LewatPintu = -1; TidurDalam = mauTidur; keluarkan = false; dikendali = -1; Catat(mauTidur ? "tidur di rumah" : "masuk rumah"); double sampai = w.Waktu + lama, minta = -1;
+        yield return DiDalamRumah(r, mauTidur, lama);
+    }
+    /// Di dalam rumah. Tidak terlihat di desktop karena memang tidak ada di sana. Selesainya di depan pintu, atau di halaman 3D kalau itu sedang terbuka.
+    IEnumerator DiDalamRumah(Rumah r, bool mauTidur, double lama) {
+        double q; memimpin = true; panjat = true; Di = null; Vx = Vy = 0; dalam = 1; DiRumah = r.Ke; LewatPintu = -1; TidurDalam = mauTidur; keluarkan = false; dikendali = -1; Catat(mauTidur ? "tidur di rumah" : "masuk rumah"); double sampai = w.Waktu + lama, minta = -1;
         while (true) {
             yield return null; bool rumahku = r.Pemilik == Nama; if (keluarkan) { Bangunkan(60); break; }
             if (dikendali > w.Waktu) { mauTidur = TidurDalam = MauKeluar = false; Berhenti(); jedaKeg = w.Waktu + 3; sampai = Math.Max(sampai, w.Waktu + 8); Bangunkan(8); minta = -1; continue; }
@@ -105,6 +108,7 @@ public partial class Tokoh {
             if (!keluar) { MauKeluar = false; minta = -1; continue; } Berhenti(); if (!w.Ditonton) break; // ada yang menonton di dalam: berjalan dulu ke pintunya
             MauKeluar = true; TidurDalam = false; if (minta < 0) minta = w.Waktu; if (w.Waktu - minta > 25) break;
         }
+        if (w.HalamanBuka && w.AdaRumah && sasaran < 0 && (pesan == null || pesan == "pulang")) { Berhenti(); X = r.Pintu.X + r.Pintu.Width / 2; jedaRumah = w.Waktu + w.Acak(45, 110); yield return DiDalamHalaman(r.Ke); yield break; }
         bool tadi = mauTidur; X = r.Pintu.X + r.Pintu.Width / 2; Y = r.Pintu.Bottom; DiRumah = -1; LewatPintu = r.Ke; TidurDalam = MauKeluar = keluarkan = false; Berhenti(); dalam = 1; mau = Diri; Catat("keluar rumah"); yield return Tunggu(.24);
         q = 1; while (q > 0) { q = Math.Max(0, q - dt / .45); dalam = q; Langkahkan(60 * dt, false); yield return null; } if (tadi) { UcapkanWaktu(false); laju = 9; mau = P(-.12, -.35, .1, .05, -.1, .05, 2.75, .5, 2.6, .5); yield return Tunggu(.7); } // menggeliat di depan pintu
         jedaRumah = w.Waktu + w.Acak(45, 110); LewatPintu = -1; Hadap = w.R.Next(2) * 2 - 1; Vx = Hadap * 80; Vy = -170; Di = null; panjat = memimpin = false; yield return null;

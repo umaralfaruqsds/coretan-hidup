@@ -33,6 +33,7 @@ public class Rumah : Benda, IMenetap {
     /// Lampu jendela dan dengkurnya mengikuti siapa yang benar-benar ada di dalam.
     void Hidupkan(double dt) { bool ada = false, bangun = false, lewat = false; foreach (var t in w.Tokohs) { if (t.LewatPintu == Ke) lewat = true; if (t.DiRumah == Ke) { if (t.TidurDalam) ada = true; else bangun = true; } } double lalu = buka; buka = Math.Max(0, Math.Min(1, buka + (lewat ? dt : -dt) / .22)); kaca = w.Malam ? bangun ? "#ffd873" : "#2c3a56" : "#cfeaf2"; int z = ada ? 1 + (int)(w.Waktu / .7) % 3 : 0; if (buka != lalu || kaca != kacaLalu || z != dengkur) kotor = true; kacaLalu = kaca; dengkur = z; }
     Rect Petak(Sel s) { double q = U * Skala; return new Rect(Kiri + s.K * q, w.Lantai - (s.B + 1) * q, q, q); }
+    public double Tengah { get { return Kiri + Lebar * Skala / 2; } }
     public Rect Badan { get { double q = Skala; return new Rect(Kiri, w.Lantai - denah.Length * U * q, Lebar * q, denah.Length * U * q); } }
     public Point Pusat(int i) { var r = Petak(sel[i]); return new Point(r.X + r.Width / 2, r.Y + r.Width / 2); } public char Jenis(int i) { return sel[i].Jenis; }
     /// Balok berikutnya yang belum terpasang, dari bawah ke atas. -1 kalau tidak ada.

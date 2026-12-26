@@ -72,9 +72,17 @@ public partial class Tokoh {
         if (Di == null || Math.Abs(tx - X) > 10 || Y < w.Lantai - 5) { if (++cobaMain < 5) pesan = "balok"; else cobaMain = 0; yield break; } cobaMain = 0;
         p.Sinari(2); laju = 12; mau = P(-.1, -.45, .14, .1, -.12, .1, 2.2, .5, .3, .3); yield return Tunggu(.4); if (Di == null) yield break;
         double x0 = X, y0 = Y, q = 0; panjat = true; Di = null; Vx = Vy = 0; while (q < 1) { q = Math.Min(1, q + dt / 1.3); p.Sinari(.4); Melayang(x0, y0, p.Tengah, p.Mulut, q); dalam = Math.Max(0, (q - .74) / .26); yield return null; }
+        w.Bendas.Add(new Asap(X, Y - 46)); yield return DiDalamMain();
+    }
+    /// Dipilih pengguna untuk dimainkannya sendiri: seketika itu juga hilang dari desktop, dari rumahnya, atau dari desktop lain, karena sekarang ia ada di dalam permainan.
+    public bool Dimainkan() {
+        if (Dihapus || Mati) return false; if (IkutBalok) { keluarkan = false; pesan = null; return true; }
+        Rebut(); Mulai(DiDalamMain()); DiRumah = DiBalok; keluarkan = false; return true;
+    }
+    IEnumerator DiDalamMain() {
         // ---- di dalam permainan. Program mengabarkan namanya ke sana, dan di desktop ia sungguh tidak ada.
-        w.Bendas.Add(new Asap(X, Y - 46)); DiRumah = DiBalok; keluarkan = false; Vx = Vy = 0; Catat("main Dunia Balok"); while (w.BalokBuka && !keluarkan && pesan == null) yield return null; if (!w.BalokBuka) yield return Tunggu(.1 + Nomor % 5 * .45);
-        p = w.Portal; double tengah = p != null ? p.Tengah : w.L - 126, mulut = p != null ? p.Mulut : w.Lantai - 294; DiRumah = -1; keluarkan = false; X = tengah; Y = mulut; dalam = 1; Catat("pulang dari Dunia Balok"); double x1 = tengah - 30 - Nomor % 5 * 38; q = 0;
+        double q; panjat = true; Di = null; DiRumah = DiBalok; keluarkan = false; Vx = Vy = 0; Catat("main Dunia Balok"); while (w.BalokBuka && !keluarkan && pesan == null) yield return null; if (!w.BalokBuka) yield return Tunggu(.1 + Nomor % 5 * .45);
+        var p = w.Portal; double tengah = p != null ? p.Tengah : w.L - 126, mulut = p != null ? p.Mulut : w.Lantai - 294; DiRumah = -1; keluarkan = false; X = tengah; Y = mulut; dalam = 1; Catat("pulang dari Dunia Balok"); double x1 = tengah - 30 - Nomor % 5 * 38; q = 0;
         while (q < 1) { q = Math.Min(1, q + dt / 1.1); if (p != null) p.Sinari(.3); Melayang(tengah, mulut, x1, w.Lantai, q); dalam = Math.Max(0, 1 - q / .3); yield return null; }
         dalam = 0; X = x1; Y = w.Lantai; Di = w.Plats.FirstOrDefault(a => a.Id == IntPtr.Zero); panjat = memimpin = false; mau = Jongkok; laju = 20; Rasakan(1, 25); Rasa[4] = 0; jedaRumah = w.Waktu + 20; Bangunkan(12); yield return Tunggu(.22); mau = Diri; if (!w.Bendas.OfType<Balon>().Any()) Ucap(new[] { "Seru!", "Tadi semuanya kotak, lho.", "Kapan-kapan main lagi, ya." }[w.R.Next(3)]); yield return Tunggu(.5);
     }
@@ -102,16 +110,21 @@ public partial class Program {
         if (balok != null && !balok.HasExited) { KirimBalok("B 1"); return true; } if (!File.Exists(exeBalok)) { BicaraBalok("DuniaBalok.exe tidak ada di foldernya."); return false; }
         try {
             string s; while (kabarBalok.TryDequeue(out s)) { } var p = new Process { StartInfo = new ProcessStartInfo(exeBalok, gerbang ? "--sambung --gerbang" : "--sambung") { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8, WorkingDirectory = Path.GetDirectoryName(exeBalok) } }; p.StartInfo.EnvironmentVariables["CORETAN_BAHASA"] = Kata.Inggris ? "en" : "id";
-            p.OutputDataReceived += (o, e) => { if (e.Data != null && e.Data.Length < 60 && kabarBalok.Count < 500) kabarBalok.Enqueue(e.Data); }; p.Start(); p.BeginOutputReadLine(); balok = p; diBalok.Clear(); w.BalokBuka = true; AturPortal(false); return true;
+            p.OutputDataReceived += (o, e) => { if (e.Data != null && e.Data.Length < 60 && kabarBalok.Count < 500) kabarBalok.Enqueue(e.Data); }; p.Start(); p.BeginOutputReadLine(); balok = p; daftarKini = null; daftarLalu = -9; diBalok.Clear(); w.BalokBuka = true; AturPortal(false); return true;
         } catch (System.ComponentModel.Win32Exception) { BicaraBalok("Portalnya macet. Coba lagi, ya."); return false; }
     }
+    static string daftarKini; static double daftarLalu;
+    static string Kartu(Tokoh t) { return t.Nomor + "," + NamaAman(t.Nama) + "," + t.C.Warna.TrimStart('#') + "," + t.C.Hias; }
+    /// Semua tokoh di semua desktop, untuk layar pilih tokoh di permainan.
+    public static string DaftarBalok(IEnumerable<Tokoh> semua) { return "G " + string.Join(";", semua.Where(t => !t.Dihapus && !t.Mati).OrderBy(t => t.Nomor).Take(60).Select(Kartu)); }
     static void KirimBalok(string s) { try { var b = Encoding.UTF8.GetBytes(s + "\n"); var a = balok.StandardInput.BaseStream; a.Write(b, 0, b.Length); a.Flush(); } catch (IOException) { } catch (InvalidOperationException) { } }
     static void AjakMain(Tokoh satu) { if (!BukaBalok()) return; diajakMain = true; AturPortal(false); foreach (var t in satu != null ? new List<Tokoh> { satu } : baris.Tokohs.Where(t => !t.Dihapus && !t.IkutBalok).Take(8).ToList()) if (!t.IkutBalok) t.Pesan("balok"); }
     /// Yang benar adalah desktop: siapa pun yang sedang di dalam portal ada di permainan, dan yang tidak, tidak.
     static void UrusBalok() {
         if (balok == null) { if (diajakMain && w.Waktu > balokTutup + 6 && !DC.Tokohs.Any(t => t.IkutBalok)) { diajakMain = false; AturPortal(false); } return; } if (balok.HasExited) { balok.Dispose(); balok = null; diBalok.Clear(); w.BalokBuka = false; balokTutup = w.Waktu; return; }
-        string s; while (kabarBalok.TryDequeue(out s)) { var k = s.Split(' '); int n; if (k.Length != 2 || !int.TryParse(k[1], out n)) continue; if (k[0] == "A") AjakMain(null); else if (k[0] == "P") { diBalok.Remove(n); var t = w.Tokohs.FirstOrDefault(x => x.Nomor == n); if (t != null) t.PulangBalok(); } }
-        foreach (var t in w.Tokohs) if (t.IkutBalok && !t.Dihapus && !t.MauPulangBalok && diBalok.Add(t.Nomor)) KirimBalok("T " + t.Nomor + "," + NamaAman(t.Nama) + "," + t.C.Warna.TrimStart('#') + "," + t.C.Hias); foreach (var n in diBalok.Where(n => !w.Tokohs.Any(t => t.Nomor == n && t.IkutBalok && !t.Dihapus)).ToList()) { diBalok.Remove(n); KirimBalok("K " + n); }
+        string s; while (kabarBalok.TryDequeue(out s)) { var k = s.Split(' '); int n; if (k.Length != 2 || !int.TryParse(k[1], out n)) continue; if (k[0] == "A") AjakMain(null); else if (k[0] == "M") { var t = baris.Tokohs.FirstOrDefault(x => x.Nomor == n); if (t == null || !t.Dimainkan()) KirimBalok("K " + n); } else if (k[0] == "P") { diBalok.Remove(n); var t = w.Tokohs.FirstOrDefault(x => x.Nomor == n); if (t != null) t.PulangBalok(); } }
+        if (w.Waktu > daftarLalu + 1 || w.Waktu < daftarLalu) { daftarLalu = w.Waktu; s = DaftarBalok(baris.Tokohs); if (s != daftarKini) { daftarKini = s; KirimBalok(s); } }
+        foreach (var t in w.Tokohs) if (t.IkutBalok && !t.Dihapus && !t.MauPulangBalok && diBalok.Add(t.Nomor)) KirimBalok("T " + Kartu(t)); foreach (var n in diBalok.Where(n => !w.Tokohs.Any(t => t.Nomor == n && t.IkutBalok && !t.Dihapus)).ToList()) { diBalok.Remove(n); KirimBalok("K " + n); }
     }
     static void HubungkanPortal(Jendela j, FolderPortal p) {
         Func<System.Windows.Input.MouseEventArgs, Point> di = e => { var a = e.GetPosition(j.K); var k = p.Kotak(); return new Point(a.X + k.X, a.Y + k.Y); }; Action<int> kerjakan = n => { if (n == 1) AjakMain(null); else if (n == 2) BukaBalok(); };

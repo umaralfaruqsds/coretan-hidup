@@ -2,24 +2,28 @@
 // Yang dibaca hanya LETAK ikon dan apakah ikon itu folder. Nama dan isi foldernya tidak dibaca, dan foldernya tidak dibuka atau digeser.
 using System; using System.Collections; using System.Collections.Generic; using System.Linq; using System.Runtime.InteropServices; using System.Threading; using System.Windows; using System.Windows.Media;
 
-static class IkonFolder {
+static partial class IkonFolder {
     [ComImport, Guid("85CB6900-4D95-11CF-960C-0080C7F4EE85"), InterfaceType(ComInterfaceType.InterfaceIsDual)] interface IShellWindows { void a(); void b(); void c(); void d(); void e(); void f(); void g(); void h(); [return: MarshalAs(UnmanagedType.IDispatch)] object FindWindowSW([In] ref object tempat, [In] ref object akar, int kelas, out int h, int pilihan); }
     [ComImport, Guid("6D5140C1-7436-11CE-8034-00AA006009FA"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ILayanan { void QueryService([In] ref Guid s, [In] ref Guid i, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
     [ComImport, Guid("000214E2-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IShellBrowser { void a(); void b(); void c(); void d(); void e(); void f(); void g(); void h(); void i(); void j(); void k(); void l(); void QueryActiveShellView([MarshalAs(UnmanagedType.IUnknown)] out object v); }
     [ComImport, Guid("000214E3-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IShellView { void GetWindow(out IntPtr h); }
-    [ComImport, Guid("cde725b0-ccc9-4519-917e-325d72fab4ce"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IFolderView { void a(); void b(); void GetFolder([In] ref Guid i, [MarshalAs(UnmanagedType.IUnknown)] out object o); void Item(int n, out IntPtr pidl); void ItemCount(uint apa, out int n); void c(); void d(); void e(); void GetItemPosition(IntPtr pidl, out Win.POINT p); }
-    [ComImport, Guid("000214E6-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IShellFolder { void a(); void b(); void c(); void d(); void e(); void f(); void GetAttributesOf(uint n, [In, MarshalAs(UnmanagedType.LPArray)] IntPtr[] pidl, ref uint sifat); }
+    [ComImport, Guid("cde725b0-ccc9-4519-917e-325d72fab4ce"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IFolderView { void a(); void b(); void GetFolder([In] ref Guid i, [MarshalAs(UnmanagedType.IUnknown)] out object o); void Item(int n, out IntPtr pidl); void ItemCount(uint apa, out int n); void c(); void d(); void e(); void GetItemPosition(IntPtr pidl, out Win.POINT p); void GetSpacing(out Win.POINT p); void g(); [PreserveSig] int GetAutoArrange(); void h(); void SelectAndPositionItems(uint n, [In, MarshalAs(UnmanagedType.LPArray)] IntPtr[] pidl, [In, MarshalAs(UnmanagedType.LPArray)] Win.POINT[] p, uint cara); }
+    [ComImport, Guid("000214E6-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IShellFolder { void a(); void b(); void c(); void d(); [PreserveSig] int CompareIDs(IntPtr cara, IntPtr p, IntPtr q); void f(); void GetAttributesOf(uint n, [In, MarshalAs(UnmanagedType.LPArray)] IntPtr[] pidl, ref uint sifat); }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr induk, IntPtr sesudah, string kelas, string judul);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref Win.POINT p);
     static volatile List<Rect> hasil = new List<Rect>(); static Thread jalan; public static List<Rect> Semua { get { return hasil; } } public static string Galat;
     /// Dibaca di utas sendiri supaya gambar tidak tersendat kalau Windows lambat menjawab.
-    public static void Mulai(double skala) { if (jalan != null) return; jalan = new Thread(() => { while (true) { try { hasil = Baca(skala); Galat = null; } catch (Exception e) { hasil = new List<Rect>(); Galat = e.GetType().Name + ": " + e.Message; } Thread.Sleep(5000); } }) { IsBackground = true }; jalan.SetApartmentState(ApartmentState.STA); jalan.Start(); }
+    public static void Mulai(double skala) { if (jalan != null) return; jalan = new Thread(() => { while (true) { try { Kerjakan(skala); hasil = Baca(skala); Galat = null; } catch (Exception e) { hasil = new List<Rect>(); Galat = e.GetType().Name + ": " + e.Message; } ada.WaitOne(5000); } }) { IsBackground = true }; jalan.SetApartmentState(ApartmentState.STA); jalan.Start(); }
     static int Ukuran() { using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\Shell\Bags\1\Desktop")) { var v = k == null ? null : k.GetValue("IconSize"); return v is int && (int)v >= 16 && (int)v <= 256 ? (int)v : 48; } }
-    static List<Rect> Baca(double skala) {
-        var daftar = new List<Rect>(); object kosong = null, nol = 0, o; int h; var toko = (IShellWindows)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("9BA05972-F6A8-11CF-A442-00A0C90A8F39"))); var meja = toko.FindWindowSW(ref nol, ref kosong, 8, out h, 1); if (meja == null) return daftar;
+    class Meja { public IFolderView Isi; public IShellFolder Folder; public IntPtr Ikon; }
+    static Meja BukaMeja() {
+        object kosong = null, nol = 0, o; int h; var toko = (IShellWindows)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("9BA05972-F6A8-11CF-A442-00A0C90A8F39"))); var meja = toko.FindWindowSW(ref nol, ref kosong, 8, out h, 1); if (meja == null) return null;
         Guid atas = new Guid("4C96BE40-915C-11CF-99D3-00AA004AE837"), browser = typeof(IShellBrowser).GUID, map = typeof(IShellFolder).GUID; ((ILayanan)meja).QueryService(ref atas, ref browser, out o); object pandang; ((IShellBrowser)o).QueryActiveShellView(out pandang);
-        IntPtr jendela; ((IShellView)pandang).GetWindow(out jendela); var ikon = FindWindowEx(jendela, IntPtr.Zero, "SysListView32", null); if (ikon == IntPtr.Zero || !Win.IsWindowVisible(ikon)) return daftar; // ikon desktop sedang disembunyikan
-        var isi = (IFolderView)pandang; object f; isi.GetFolder(ref map, out f); var folder = (IShellFolder)f; int n; isi.ItemCount(2, out n); double u = Ukuran();
+        IntPtr jendela; ((IShellView)pandang).GetWindow(out jendela); var ikon = FindWindowEx(jendela, IntPtr.Zero, "SysListView32", null); if (ikon == IntPtr.Zero || !Win.IsWindowVisible(ikon)) return null; // ikon desktop sedang disembunyikan
+        var isi = (IFolderView)pandang; object f; isi.GetFolder(ref map, out f); return new Meja { Isi = isi, Folder = (IShellFolder)f, Ikon = ikon };
+    }
+    static List<Rect> Baca(double skala) {
+        var daftar = new List<Rect>(); var meja = BukaMeja(); if (meja == null) return daftar; var isi = meja.Isi; var folder = meja.Folder; var ikon = meja.Ikon; int n; isi.ItemCount(2, out n); double u = Ukuran();
         for (int i = 0; i < n && i < 400 && daftar.Count < 14; i++) { IntPtr p; isi.Item(i, out p); try { uint sifat = 0x60400000; folder.GetAttributesOf(1, new[] { p }, ref sifat); if ((sifat & 0x60400000) != 0x60000000) continue; Win.POINT t; isi.GetItemPosition(p, out t); ClientToScreen(ikon, ref t); daftar.Add(new Rect(t.X / skala, t.Y / skala, u, u)); } finally { Marshal.FreeCoTaskMem(p); } } // folder sungguhan, bukan berkas zip
         return daftar;
     }

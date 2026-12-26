@@ -45,6 +45,8 @@ pub fn sorot(w: &Dunia, a: Vec3, d: Vec3, jauh: f32, cair: bool) -> Option<Kena>
     let mut sudah = 0.0; let mut sisi = (0, 1, 0); while sudah <= jauh { let id = w.at(x, y, z); if di(x, y, z) { if cair && w.air_di(x, y, z) == 8 { return Some(Kena { p: (x, y, z), sisi, t: sudah }); } if id > 0 { if let Some(k) = tunjuk(id, if berarah(id) { w.arah_di(x, y, z) } else { 0 }) { if let Some((t, s)) = sinar_kotak(&geser(&k, x as f32, y as f32, z as f32), a, d) { if t <= jauh { return Some(Kena { p: (x, y, z), sisi: if t == 0.0 { sisi } else { s }, t }); } } } } }
         if t.x < t.y && t.x < t.z { sudah = t.x; t.x += dt.x; x += langkah.x as i32; sisi = (-langkah.x as i32, 0, 0); } else if t.y < t.z { sudah = t.y; t.y += dt.y; y += langkah.y as i32; sisi = (0, -langkah.y as i32, 0); } else { sudah = t.z; t.z += dt.z; z += langkah.z as i32; sisi = (0, 0, -langkah.z as i32); } } None
 }
+/// Sejauh mana kotak kecil bisa digeser dari `a` ke arah `d` sebelum menyentuh balok. Untuk kamera, supaya tidak menembus tembok.
+pub fn ruang(w: &Dunia, a: Vec3, d: Vec3, jauh: f32) -> f32 { const R: f32 = 0.15; let mut s = 0.0; while s < jauh { let n = (s + 0.07).min(jauh); let q = a + d * n; let k = [q.x - R, q.y - R, q.z - R, q.x + R, q.y + R, q.z + R]; if Badan::sekitar(w, &k, Vec3::ZERO).iter().any(|b| beririsan(&k, b)) { return s; } s = n; } jauh }
 /// Garis lurus tanpa terhalang balok yang menahan.
 pub fn terlihat(w: &Dunia, a: Vec3, b: Vec3) -> bool { let n = (a.distance(b) * 3.0) as i32 + 1; (1..n).all(|i| { let q = a.lerp(b, i as f32 / n as f32); !w.padat(q.x.floor() as i32, q.y.floor() as i32, q.z.floor() as i32) }) }
 pub fn arah(yaw: f32) -> Vec3 { Vec3::new(yaw.sin(), 0.0, yaw.cos()) }

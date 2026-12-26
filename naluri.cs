@@ -1,7 +1,7 @@
 // Kehendak Claude di layar: sesekali ia melihat keadaan di sekitarnya, lalu memutuskan sendiri mau berbuat apa, termasuk jahil.
 // Yang memutuskan adalah AI sungguhan (otak.cs), bukan undian. Ia hanya melihat layar kalau diizinkan (mata.cs).
-// Jahilnya hanya tampilan: tidak menyentuh kursor, tidak mengklik, tidak mengetik, dan tidak mengubah berkas atau tulisan siapa pun.
-using System; using System.Collections; using System.Collections.Generic; using System.IO; using System.Linq; using System.Windows;
+// Jahilnya tidak menyentuh kursor, tidak mengklik, tidak mengetik, dan tidak mengubah berkas atau tulisan siapa pun. Yang sungguh berubah hanya letak ikon folder dan jendela, dan itu dikembalikan (jahil.cs).
+using System; using System.Collections; using System.Collections.Generic; using System.IO; using System.Linq; using System.Threading; using System.Windows;
 
 /// Buku harian Claude: satu berkas teks di laptop ini, ditulis oleh Claude sendiri. Pesan pengguna tidak disalin ke sini; dari obrolan, Claude sendiri yang memilih satu hal untuk diingat.
 public class BukuHarian {
@@ -51,9 +51,9 @@ public class Kehendak {
 public partial class Tokoh {
     /// Kejahilan yang sungguh terjangkau dari tempatnya sekarang.
     public string BisaJahil() {
-        if (Terpenjara) return KabarPenjara();
+        if (Terpenjara) return KabarPenjara(); if (Dunia.JahilMati) return "Pengguna mematikan kejahilanmu, jadi sekarang jangan jahil.";
         var b = new List<string>(); if (Di != null && TabTerjangkau() != null) b.Add("\"jahil tab\""); if (Di != null && FolderTerjangkau() != null) b.Add("\"sembunyi\""); if (Di != null && w.KursorAda && w.Kursor.X > Di.X0 && w.Kursor.X < Di.X1) b.Add("\"kagetkan\" kursor");
-        if (Dunia.PengacakLayar != null && Mata.Nyala) b.Add("\"acak tulisan\""); if (Dunia.Pembuka != null) b.Add("\"buka\"");
+        if (Dunia.PengacakLayar != null && Mata.Nyala) b.Add("\"acak tulisan\""); if (Dunia.Pembuka != null) b.Add("\"buka\""); if (Dunia.PenggeserIkon != null && IkonTampak().Count > 0) b.Add("\"pindah ikon\""); if (Dunia.Peretak != null) b.Add("\"retakkan\""); if (Dunia.Jendela != null) { if (Dunia.Jendela.Pilih(false) != null) b.Add("\"kecilkan jendela\""); if (Dunia.Jendela.Pilih(true) != null) b.Add("\"geser jendela\""); }
         b.AddRange(w.Tokohs.Where(t => t != this && t.BisaKena && !t.Tertidur && t.DiRumah < 0 && SatuPijakan(t)).Take(4).Select(t => "\"kagetkan\" " + t.Nama)); return b.Count == 0 ? "Sekarang tidak ada yang bisa kamu jahili dari sini." : "Kejahilan yang terjangkau sekarang: " + string.Join(", ", b) + ".";
     }
     /// Mendekat dengan jinjit, lalu muncul tiba-tiba. Temannya kaget sebentar, tidak jatuh dan tidak sakit.
@@ -64,7 +64,7 @@ public partial class Tokoh {
         Catat("kagetkan"); Katakan(kata.Length > 0 ? kata : "Dor!"); if (t != null && t.Bebas && !t.Tertidur && t.DiRumah < 0) { t.Hadap = X >= t.X ? 1 : -1; t.Suruh(t.Lompat()); t.Ucap(new[] { "Astaga, kaget aku!", "Claude! Jantungku!", "Hih, iseng banget!" }[w.R.Next(3)]); } yield return Lompat();
     }
     IEnumerator Jahili(Langkah l, Tokoh t) {
-        if (Di == null) yield break;
+        if (Di == null) yield break; if (Dunia.JahilMati) { yield return Santai(); yield break; } // sakelar pengguna selalu menang, apa pun pilihan AI-nya
         if (l.Apa == "kagetkan") yield return Kagetkan(t, l.Kata);
         else if (l.Apa == "mengendap") yield return Mengendap(t != null ? t.X : l.Siapa.ToLowerInvariant() == "kursor" ? w.Kursor.X : l.X);
         else if (l.Apa == "jahil tab") { if (TabTerjangkau() != null) yield return JahilTab(); else yield return Santai(); }
@@ -73,6 +73,7 @@ public partial class Tokoh {
             var b = Dunia.PengacakLayar(x, y); if (b == null) { pandang = null; yield return Santai(); yield break; } w.Bendas.Add(b); Catat("acak tulisan"); if (l.Kata.Length > 0) Katakan(l.Kata); double t2 = 3; while (t2 > 0 && Di != null) { t2 -= dt; double s = Math.Sin(w.Waktu * 16) * .09; mau = P(.18 + s, .1, .14, .06, -.14, .06, .9 + s, 1.9, .7, 1.9); yield return null; } pandang = null;
         }
         else if (l.Apa == "buka") { yield return Menggambar(.7); if (Dunia.Pembuka != null && Dunia.Pembuka(l.Siapa, l.Kata)) Catat("buka " + l.Siapa.ToLowerInvariant()); else yield return Santai(); }
+        else if (l.Apa == "pindah ikon") yield return PindahIkon(l.Kata); else if (l.Apa == "retakkan") yield return Retakkan(l); else if (l.Apa == "kecilkan jendela" || l.Apa == "geser jendela") yield return UsiliJendela(l.Apa == "geser jendela", l.Kata);
         else if (l.Apa == "kabur") yield return Santai();
         else if (l.Apa == "sembunyi") { if (FolderTerjangkau() != null) yield return SembunyiFolder(); else yield return Santai(); }
     }
@@ -83,9 +84,9 @@ public partial class Program {
     static void BukaBuku() { if (!File.Exists(berkasBuku)) { if (DC.Claude != null) DC.Claude.Ucap("Buku harianku masih kosong."); return; } try { System.Diagnostics.Process.Start("notepad.exe", "\"" + berkasBuku + "\""); } catch (System.ComponentModel.Win32Exception) { } }
     static readonly string tanpaNaluri = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tanpa-gerak-layar.txt"); static bool bolehNaluri; static double cekNaluri;
     static void UrusNaluri(double dt) {
-        if (!Milik.Claude) return; if (kehendak == null) { kehendak = new Kehendak(otak, berkasBuku) { Menarik = () => Mata.Nyala && Mata.BerubahBesar() }; kehendak.Naluri.Foto = otak.Foto = Potret; otak.Mencatat = true; SiapkanMata(); }
-        if ((cekNaluri -= dt) <= 0) { cekNaluri = 2; Mata.Atur(File.Exists(izinLihat) && !jeda && !penuh); bolehNaluri = !File.Exists(tanpaNaluri) && !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tanpa-ai.txt")); if (!bolehNaluri) kehendak.Berhenti(); }
-        if (w.KursorDiam > 3 && w.Menganggur < 2) mengetik = jamProgram.Elapsed.TotalSeconds; UrusTanda(); UrusKandang();
+        if (!Milik.Claude) return; if (kehendak == null) { kehendak = new Kehendak(otak, berkasBuku) { Menarik = () => Mata.Nyala && Mata.BerubahBesar() }; kehendak.Naluri.Foto = otak.Foto = Potret; otak.Mencatat = true; SiapkanMata(); SiapkanTangan(); }
+        if ((cekNaluri -= dt) <= 0) { cekNaluri = 2; AturJahil(); Mata.Atur(File.Exists(izinLihat) && !jeda && !penuh); bolehNaluri = !File.Exists(tanpaNaluri) && !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tanpa-ai.txt")); if (!bolehNaluri) kehendak.Berhenti(); }
+        if (w.KursorDiam > 3 && w.Menganggur < 2) mengetik = jamProgram.Elapsed.TotalSeconds; if (usil != null) usil.Detik(); UrusTanda(); UrusKandang();
         var d = DC; foreach (var x in baris.Semua) if (x != d) x.Mandiri = false; kehendak.Urus(d, dt, bolehNaluri, w.Menganggur);
     }
     // ---------- mata, tulisan berhamburan, dan membuka sesuatu ----------
@@ -99,11 +100,20 @@ public partial class Program {
             var depan = Win.GetForegroundWindow(); var a = new Acakan(r, f, w.R) { Batal = () => Win.GetForegroundWindow() != depan || SedangMengetik || (System.Windows.Forms.Control.MouseButtons != System.Windows.Forms.MouseButtons.None) }; return a.Banyak < 4 ? null : a;
         };
         Dunia.Pembuka = (apa, isi) => {
-            apa = (apa ?? "").ToLowerInvariant(); double kini = jamProgram.Elapsed.TotalSeconds; if (SedangMengetik) return false;
+            apa = (apa ?? "").ToLowerInvariant(); double kini = jamProgram.Elapsed.TotalSeconds; if (SedangMengetik || Dunia.JahilMati || Jendela.Menu > 0) return false;
             if (apa == "catatan") { if (isi.Length == 0 || Tempel.Ada.Count >= 2) return false; var c = DC.Claude; new Tempel(isi, Math.Max(20, Math.Min(w.L - 260, (c == null ? w.L / 2 : c.X) + 50)), Math.Max(30, w.Lantai - 330 - Tempel.Ada.Count * 40)).Show(); return true; }
-            var exe = apa == "kalkulator" ? "calc.exe" : apa == "paint" ? "mspaint.exe" : null; if (exe == null || kini - bukaLalu < 900) return false; bukaLalu = kini; try { System.Diagnostics.Process.Start(exe); return true; } catch (System.ComponentModel.Win32Exception) { return false; }
+            var exe = apa == "kalkulator" ? "calc.exe" : apa == "paint" ? "mspaint.exe" : apa == "karakter" ? "charmap.exe" : apa == "kertas" ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "KertasCoretan.exe") : null; var nama = apa == "kalkulator" ? "CalculatorApp" : apa == "paint" ? "mspaint" : apa == "karakter" ? "charmap" : "KertasCoretan"; if (exe == null || jeda || penuh || kini - bukaLalu < (Otak.JahilBanget ? 180 : 900) || System.Diagnostics.Process.GetProcessesByName(nama).Length > 0) return false; // yang masih terbuka tidak dibuka lagi, supaya laptopnya tidak penuh
+             bukaLalu = kini; try { System.Diagnostics.Process.Start(exe); return true; } catch (System.ComponentModel.Win32Exception) { return false; }
         };
     }
+    static readonly string jahilKalem = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "jahil-kalem.txt");
+    static UsilJendela usil;
+    static void AturJahil() {
+        if (usil == null) usil = new UsilJendela(skala, () => jamProgram.Elapsed.TotalSeconds, () => Dunia.Mengganggu());
+        bool b = Milik.Claude && !File.Exists(jahilKalem); if (Otak.JahilBanget && !b) ThreadPool.QueueUserWorkItem(delegate { IkonFolder.PulangkanSemua(); }); if (Otak.JahilBanget && !b) usil.Kembalikan(); Dunia.Jendela = b ? usil : null; Otak.JahilBanget = b; Dunia.JahilMati = !b; Dunia.Mengganggu = () => SedangMengetik || Jendela.Menu > 0 || jeda || penuh || DC != baris.Kini;
+        Dunia.PenggeserIkon = b ? IkonFolder.Geser : (Action<Point>)null; Dunia.Peretak = b ? p => new Retakan(baris.Kini, p) { Batal = () => SedangMengetik || Dunia.JahilMati || !bolehNaluri } : (Func<Point, Benda>)null;
+    }
+    static void GantiJahil() { try { if (File.Exists(jahilKalem)) File.Delete(jahilKalem); else File.WriteAllText(jahilKalem, "Selama berkas ini ada, Claude di layar tidak jahil sama sekali."); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; } AturJahil(); if (!Otak.JahilBanget) { if (kehendak != null) kehendak.Berhenti(); if (SiClaude != null) SiClaude.BatalRencana(); } if (kehendak != null && Otak.JahilBanget) kehendak.Segera(); if (DC.Claude != null) DC.Claude.Ucap(Otak.JahilBanget ? "Hehe. Siap-siap, ya." : "Yah, padahal aku punya rencana. Oke, aku berhenti."); }
     static void GantiMata() {
         try {
             if (File.Exists(izinLihat)) { File.Delete(izinLihat); Mata.Atur(false); if (DC.Claude != null) DC.Claude.Ucap("Oke, aku tutup mata."); return; }
@@ -115,7 +125,7 @@ public partial class Program {
     static Tokoh SiClaude { get { return baris.Tokohs.FirstOrDefault(t => t.Nama == Milik.Oren && !t.Dihapus); } }
     static void HubungkanKandang(Jendela j, TombolKandang k) {
         j.Cursor = System.Windows.Input.Cursors.Hand; j.ToolTip = Kata.T("Klik: penjarakan atau lepaskan Claude. Klik kanan: alat lainnya."); j.MouseEnter += delegate { k.Sorot = true; }; j.MouseLeave += delegate { k.Sorot = false; }; j.MouseLeftButtonUp += delegate { GantiPenjara(); };
-        var m = new System.Windows.Controls.ContextMenu(); Action<string, Action> pilihan = (s, f) => { var a = new System.Windows.Controls.MenuItem { Header = Kata.T(s) }; a.Click += delegate { f(); }; m.Items.Add(a); }; pilihan("Penjarakan / lepaskan Claude", GantiPenjara); pilihan("Boleh lihat layar: nyala/mati", GantiMata); pilihan("Baca buku harian Claude", BukaBuku); pilihan("Ngobrol...", BukaObrolan); pilihan("Gerak sendiri: nyala/mati", GantiNaluri); j.ContextMenu = m; Jendela.Jaga(m, null);
+        var m = new System.Windows.Controls.ContextMenu(); MenuUsil.Pasang(m, null); Action<string, Action> pilihan = (s, f) => { var a = new System.Windows.Controls.MenuItem { Header = Kata.T(s) }; a.Click += delegate { f(); }; m.Items.Add(a); }; pilihan("Penjarakan / lepaskan Claude", GantiPenjara); pilihan("Jahil banget: nyala/mati", GantiJahil); pilihan("Boleh lihat layar: nyala/mati", GantiMata); pilihan("Baca buku harian Claude", BukaBuku); pilihan("Ngobrol...", BukaObrolan); pilihan("Gerak sendiri: nyala/mati", GantiNaluri); j.ContextMenu = m; Jendela.Jaga(m, null);
     }
     static void UrusKandang() {
         var d = baris.Kini; if (tombol == null || !d.Bendas.Contains(tombol)) { if (tombol != null) tombol.Mati = true; tombol = new TombolKandang(d) { Terisi = () => { var q = SiClaude; return q != null && q.Terpenjara; } }; d.Bendas.Add(tombol); }
@@ -125,6 +135,6 @@ public partial class Program {
     static void GantiPenjara() { var c = SiClaude; if (c == null) return; if (c.Terpenjara) { c.Lepaskan(); return; } if (buru >= 0) { buru = -1; return; } if (DC == baris.Kini && c.Penjarakan()) return; buru = jamProgram.Elapsed.TotalSeconds + 60; if (c.DiRumah >= 0) { c.Bangunkan(90); c.SudahKeluar(); } if (DC != baris.Kini) PanggilKeSini(); }
     static void GantiNaluri() {
         bool mati = File.Exists(tanpaNaluri); try { if (mati) File.Delete(tanpaNaluri); else File.WriteAllText(tanpaNaluri, "Selama berkas ini ada, Claude di layar tidak memutuskan gerakannya sendiri."); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; }
-        cekNaluri = 0; if (mati && kehendak != null) kehendak.Segera(); if (DC.Claude != null) DC.Claude.Ucap(mati ? "Asyik, aku bebas lagi!" : "Oke, aku kalem dulu.");
+        cekNaluri = 0; if (!mati) { bolehNaluri = false; if (kehendak != null) kehendak.Berhenti(); if (SiClaude != null) SiClaude.BatalRencana(); if (usil != null) usil.Kembalikan(); ThreadPool.QueueUserWorkItem(delegate { IkonFolder.PulangkanSemua(); }); } if (mati && kehendak != null) kehendak.Segera(); if (DC.Claude != null) DC.Claude.Ucap(mati ? "Asyik, aku bebas lagi!" : "Oke, aku kalem dulu.");
     }
 }

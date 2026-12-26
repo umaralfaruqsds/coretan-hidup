@@ -5,7 +5,7 @@
 cd "$(dirname "$0")" || exit 1
 N=/c/Windows/Microsoft.NET/Framework64/v4.0.30319; W="$(cygpath -m $N/WPF)"; ke="${1:-.}"
 opsi="-nologo -nowarn:618,436 -optimize+ -platform:x64 -r:$W/PresentationFramework.dll -r:$W/PresentationCore.dll -r:$W/WindowsBase.dll -r:$W/UIAutomationTypes.dll -r:System.Xaml.dll -r:System.Web.Extensions.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll -res:pintu/pintu.png,pintu.png -res:pasang/folder.ico,folder.ico -win32icon:pasang/ikon.ico"
-semua="pemilik.cs bahasa.cs dunia.cs gerak.cs balok.cs folder.cs pulang.cs rasa.cs desktop.cs pintu.cs portal.cs senjata.cs otak.cs naluri.cs penjara.cs rekam.cs mata.cs panel.cs layar.cs tinta.cs kertas.cs uji-kertas.cs uji-pintu.cs uji-oren.cs uji-bahasa.cs uji-balok.cs uji-naluri.cs uji-penjara.cs uji-rekam.cs"
+semua="pemilik.cs bahasa.cs dunia.cs gerak.cs balok.cs folder.cs pulang.cs rasa.cs desktop.cs pintu.cs portal.cs halaman.cs senjata.cs otak.cs naluri.cs jahil.cs tangan.cs penjara.cs rekam.cs mata.cs panel.cs layar.cs tinta.cs kertas.cs uji-kertas.cs uji-pintu.cs uji-oren.cs uji-bahasa.cs uji-balok.cs uji-halaman.cs uji-naluri.cs uji-penjara.cs uji-rekam.cs uji-jahil.cs uji-tangan.cs"
 bangun() { "$N/csc.exe" $opsi "-target:$1" "-main:$2" "-out:$ke/$3" $semua & }
 bangun winexe Program CoretanHidup.exe; bangun winexe KertasProgram KertasCoretan.exe
 [ -n "$1" ] && { bangun exe Program uji-layar.exe; bangun exe KertasProgram uji-kertas.exe; }

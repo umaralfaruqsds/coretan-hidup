@@ -4,11 +4,23 @@ use crate::{bentuk::*, orang::*, ruang::*}; use glam::{Quat, Vec2, Vec3, vec3};
 #[derive(Clone, Copy, PartialEq, Debug)] enum Niat { Diam(f32), Pergi { ke: Vec3, sabar: f32, tempat: Option<usize> }, Pakai { tempat: usize, sisa: f32 }, Sapa { siapa: usize, sisa: f32 }, Masuk(f32), Pulang { lewat: bool, sabar: f32 } }
 #[derive(Clone, Copy, Default)] pub struct Masukan { pub arah: Vec2, pub lari: bool, pub lompat: bool, pub pakai: bool, pub lain: bool }
 pub struct Bola { pub p: Vec3, v: Vec3, q: Quat }
+impl Bola {
+    pub fn baru(p: Vec3) -> Self { Bola { p, v: Vec3::ZERO, q: Quat::IDENTITY } }
+    /// Menggelinding, memantul dari benda dan tepi, dan ditendang kaki yang lewat.
+    pub fn langkah<'a>(&mut self, halang: &[(Vec3, Vec3)], batas: (Vec3, Vec3), orang: impl Iterator<Item = &'a Orang>, dt: f32) {
+        let b = self; b.v.y -= 9.8 * dt; b.p += b.v * dt; let seret = (-(if b.p.y < RB + 0.01 { 0.75 } else { 0.08 }) * dt).exp(); b.v.x *= seret; b.v.z *= seret; if b.p.y < RB { b.p.y = RB; b.v.y = if b.v.y < -0.7 { -b.v.y * 0.62 } else { 0.0 }; }
+        let g = RB + 0.04; let (a, z) = (batas.0 + g, batas.1 - g); if b.p.x < a.x || b.p.x > z.x { b.p.x = b.p.x.clamp(a.x, z.x); b.v.x *= -0.6; } if b.p.z < a.z || b.p.z > z.z { b.p.z = b.p.z.clamp(a.z, z.z); b.v.z *= -0.6; }
+        for (x, y) in halang { let n = b.p.clamp(*x, *y); let v = b.p - n; let j = v.length(); if j < 1e-4 { let atas = y.y - b.p.y; let m = [(b.p.x - x.x, Vec3::NEG_X), (y.x - b.p.x, Vec3::X), (b.p.z - x.z, Vec3::NEG_Z), (y.z - b.p.z, Vec3::Z), (atas, Vec3::Y)]; let s = m.iter().min_by(|a, b| a.0.total_cmp(&b.0)).unwrap(); b.p += s.1 * (s.0 + RB); b.v = b.v - s.1 * b.v.dot(s.1); } else if j < RB { let n = v / j; b.p = b.p + n * (RB - j); let k = b.v.dot(n); if k < 0.0 { b.v -= n * k * if k < -0.7 { 1.55 } else { 1.0 }; } } }
+        for o in orang { if o.pose != Pose::Berdiri { continue; } let d = vec3(b.p.x - o.p.x, 0.0, b.p.z - o.p.z); let j = d.length(); if j < 0.34 && b.p.y - o.p.y < 0.75 && b.p.y > o.p.y - 0.2 { let n = d.normalize_or(o.depan()); let laju = o.v.length(); b.p += n * (0.34 - j) * 0.5; let k = laju * 1.35 + 0.25; let kini = b.v.dot(n); if kini < k { b.v += n * (k - kini); if laju > 1.0 { b.v.y = b.v.y.max(0.7 + laju * 0.45); } } } }
+        let g = vec3(b.v.z, 0.0, -b.v.x); let s = g.length(); if s > 0.01 { b.q = (Quat::from_axis_angle(g / s, s * dt / RB) * b.q).normalize(); }
+    }
+    pub fn gambar(&self, j: &mut Jala) { j.bola(self.p, RB, w(0xf6efdd)); for i in 0..3 { let q = self.q * [Quat::IDENTITY, Quat::from_rotation_x(1.5708), Quat::from_rotation_z(1.5708)][i]; j.elips(self.p, vec3(RB * 1.008, RB * 0.2, RB * 1.008), q, w([0xe2552a, 0x2f7fd0, 0xf2b91d][i])); } }
+}
 pub struct Dunia { pub r: Ruang, pub orang: Vec<Orang>, pub id: Vec<u32>, tugas: Vec<u8>, ambil: Vec<bool>, habis: Vec<f32>, mandiri: bool, niat: Vec<Niat>, sudah: Vec<u32>, pub pamit: Vec<u32>, daun: f32, pub jam: f32, pub pemain: Option<usize>, pub bola: Bola, pub waktu: f32, ayun: (f32, f32), acak: u32, pub keluar: bool }
 const BADAN: f32 = 0.2; const RB: f32 = 0.15;
 
 impl Dunia {
-    pub fn kosongan(ke: usize) -> Self { let mut d = Dunia { orang: vec![], id: vec![], tugas: vec![], ambil: vec![], habis: vec![], mandiri: false, niat: vec![], sudah: vec![], pamit: vec![], daun: 0.0, jam: 10.2, pemain: None, bola: Bola { p: Vec3::ZERO, v: Vec3::ZERO, q: Quat::IDENTITY }, waktu: 0.0, ayun: (0.0, 0.0), acak: 77 + ke as u32 * 9176, r: buat(ke), keluar: false }; d.bola.p = d.titik_kosong() + Vec3::Y * 0.6; d }
+    pub fn kosongan(ke: usize) -> Self { let mut d = Dunia { orang: vec![], id: vec![], tugas: vec![], ambil: vec![], habis: vec![], mandiri: false, niat: vec![], sudah: vec![], pamit: vec![], daun: 0.0, jam: 10.2, pemain: None, bola: Bola::baru(Vec3::ZERO), waktu: 0.0, ayun: (0.0, 0.0), acak: 77 + ke as u32 * 9176, r: buat(ke), keluar: false }; d.bola.p = d.titik_kosong() + Vec3::Y * 0.6; d }
     /// Tanpa Coretan Hidup: seluruh geng di dalam, dan pengguna menjadi pemilik rumahnya.
     pub fn baru(ke: usize, geng: &[Ciri]) -> Self { let mut d = Self::kosongan(ke); d.mandiri = true; let me = ke.min(geng.len() - 1); d.pemain = Some(me); for (i, c) in geng.iter().enumerate() { let p = if i == me { d.r.pintu + Vec3::Z * 0.35 } else { d.titik_kosong() }; d.taruh(i as u32, *c, p, i as f32 * 1.3, Niat::Diam(0.6 + i as f32 * 0.7)); } d.orang[me].hadap = 0.0; d }
     fn taruh(&mut self, id: u32, c: Ciri, p: Vec3, hadap: f32, n: Niat) { self.orang.push(Orang::baru(c, p, hadap)); self.id.push(id); self.tugas.push(0); self.ambil.push(false); self.habis.push(0.0); self.niat.push(n); }
@@ -103,13 +115,7 @@ impl Dunia {
             Niat::Sapa { siapa, sisa } => { let d = self.orang[siapa].p - self.orang[i].p; let j = d.length(); if sisa <= 0.0 { self.niat[i] = Niat::Diam(0.8); return; } if j > 1.0 && sisa > 1.6 { let t = self.jalan(self.orang[i].p, self.orang[siapa].p - d.normalize_or(Vec3::X) * 0.8); let v = t - self.orang[i].p; self.orang[i].mau = Vec2::new(v.x, v.z).normalize_or_zero() * 1.4; } else { self.orang[i].mau = Vec2::ZERO; let o = &mut self.orang[i]; o.hadap += putar_ke(o.hadap, d.x.atan2(d.z)) * (1.0 - (-6.0 * dt).exp()); if self.orang[siapa].lambai <= 0.0 && self.orang[i].lambai > 0.0 && Some(siapa) != self.pemain { self.orang[siapa].lambai = 1.4; } } self.niat[i] = Niat::Sapa { siapa, sisa: sisa - dt }; }
         }
     }
-    fn gerak_bola(&mut self, dt: f32) {
-        let b = &mut self.bola; b.v.y -= 9.8 * dt; b.p += b.v * dt; let seret = (-(if b.p.y < RB + 0.01 { 0.75 } else { 0.08 }) * dt).exp(); b.v.x *= seret; b.v.z *= seret; if b.p.y < RB { b.p.y = RB; b.v.y = if b.v.y < -0.7 { -b.v.y * 0.62 } else { 0.0 }; }
-        let (l, d) = (self.r.l / 2.0 - RB - 0.04, self.r.d / 2.0 - RB - 0.04); if b.p.x.abs() > l { b.p.x = b.p.x.clamp(-l, l); b.v.x *= -0.6; } if b.p.z.abs() > d { b.p.z = b.p.z.clamp(-d, d); b.v.z *= -0.6; }
-        for (x, y) in &self.r.halang { let n = b.p.clamp(*x, *y); let v = b.p - n; let j = v.length(); if j < 1e-4 { let atas = y.y - b.p.y; let m = [(b.p.x - x.x, Vec3::NEG_X), (y.x - b.p.x, Vec3::X), (b.p.z - x.z, Vec3::NEG_Z), (y.z - b.p.z, Vec3::Z), (atas, Vec3::Y)]; let s = m.iter().min_by(|a, b| a.0.total_cmp(&b.0)).unwrap(); b.p += s.1 * (s.0 + RB); b.v = b.v - s.1 * b.v.dot(s.1); } else if j < RB { let n = v / j; b.p = b.p + n * (RB - j); let k = b.v.dot(n); if k < 0.0 { b.v -= n * k * if k < -0.7 { 1.55 } else { 1.0 }; } } }
-        for o in &self.orang { if o.pose != Pose::Berdiri { continue; } let d = vec3(b.p.x - o.p.x, 0.0, b.p.z - o.p.z); let j = d.length(); if j < 0.34 && b.p.y - o.p.y < 0.75 { let n = d.normalize_or(o.depan()); let laju = o.v.length(); b.p += n * (0.34 - j) * 0.5; let k = laju * 1.35 + 0.25; let kini = b.v.dot(n); if kini < k { b.v += n * (k - kini); if laju > 1.0 { b.v.y = b.v.y.max(0.7 + laju * 0.45); } } } }
-        let g = vec3(b.v.z, 0.0, -b.v.x); let s = g.length(); if s > 0.01 { b.q = (Quat::from_axis_angle(g / s, s * dt / RB) * b.q).normalize(); }
-    }
+    fn gerak_bola(&mut self, dt: f32) { let (l, d) = (self.r.l / 2.0, self.r.d / 2.0); self.bola.langkah(&self.r.halang, (vec3(-l, 0.0, -d), vec3(l, 0.0, d)), self.orang.iter(), dt); }
     /// Daun pintu dan jam dinding ikut memudar bersama dinding belakang.
     fn pintu_dan_jam(&self, j: &mut Jala) {
         let z = -self.r.d / 2.0; let c = self.r.daun; let e = vec3(self.r.pintu.x - 0.47, 0.0, z + 0.075); let q = Quat::from_rotation_y(-lembut(self.daun) * 1.7); let t = |x: f32, y: f32, z: f32| e + q * vec3(x, y, z);
@@ -122,10 +128,12 @@ impl Dunia {
         if let Some(p) = self.r.jam_berdiri { let tau = std::f32::consts::TAU; for (a, r, t) in [(self.jam / 12.0 * tau, 0.065, 0.008), (self.jam.fract() * tau, 0.105, 0.006)] { j.kapsul(p, p + vec3(a.sin() * r, a.cos() * r, 0.0), t, t, w(0x20242b)); } }
         for o in &self.orang { o.gambar(j); if o.laku == Laku::Mandi && o.pose != Pose::Berdiri { // busa dan gelembung
             let c = o.titik_kepala().0; let dp = o.depan(); let sm = vec3(-dp.z, 0.0, dp.x); let Pose::Duduk { p, .. } = o.pose else { continue }; for i in 0..34 { let (a, b) = (acak(i, 11), acak(i, 23)); let q = p + dp * (-0.24 + a * 1.2) + sm * (b - 0.5) * 0.6; j.bola(vec3(q.x, 0.46 + 0.02 * (o.waktu * 1.7 + i as f32).sin(), q.z), 0.055 + 0.055 * acak(i, 5), if i % 3 == 0 { w(0xe6f6fd) } else { w(0xffffff) }); } for i in 0..5 { let g = i as f32 * 1.3; j.bola(c + vec3(g.cos() * 0.1, 0.2 + 0.02 * (i % 2) as f32, g.sin() * 0.1), 0.07, w(0xffffff)); }
-            for i in 0..6 { let t = (o.waktu * 0.28 + acak(i, 3)) % 1.0; let q = p + dp * (0.1 + 0.6 * acak(i, 7)) + sm * (acak(i, 9) - 0.5) * 0.6; j.bola(vec3(q.x + 0.05 * (t * 9.0 + i as f32).sin(), 0.5 + t * 1.1, q.z), 0.03 * (1.0 - t * 0.5), w(0xcdeefb)); } } } let b = &self.bola; j.bola(b.p, RB, w(0xf6efdd)); for i in 0..3 { let q = b.q * [Quat::IDENTITY, Quat::from_rotation_x(1.5708), Quat::from_rotation_z(1.5708)][i]; j.elips(b.p, vec3(RB * 1.008, RB * 0.2, RB * 1.008), q, w([0xe2552a, 0x2f7fd0, 0xf2b91d][i])); }
+            for i in 0..6 { let t = (o.waktu * 0.28 + acak(i, 3)) % 1.0; let q = p + dp * (0.1 + 0.6 * acak(i, 7)) + sm * (acak(i, 9) - 0.5) * 0.6; j.bola(vec3(q.x + 0.05 * (t * 9.0 + i as f32).sin(), 0.5 + t * 1.1, q.z), 0.03 * (1.0 - t * 0.5), w(0xcdeefb)); } } } self.bola.gambar(j);
         if let Some(g) = self.r.ayunan { let a = self.ayun.0; let q = Quat::from_rotation_x(-a); let p = g + vec3(0.0, -a.cos(), a.sin()) * 2.0; j.kotak_putar(p, vec3(0.62, 0.05, 0.28), 0.015, q, w(0xc98f55)); for s in [-1.0, 1.0] { j.kapsul(p + Vec3::X * s * 0.27, vec3(g.x + s * 0.2, g.y + 0.06, g.z), 0.014, 0.014, w(0xe8dcb8)); } }
     }
 }
+
+impl crate::gambar::Panggung for Dunia { fn gambar(&self, j: &mut Jala, belakang: bool) { Dunia::gambar(self, j, belakang) } fn lampu(&self) -> Vec3 { self.r.lampu - Vec3::Y * 0.1 } fn waktu(&self) -> f32 { self.waktu } }
 
 #[cfg(test)]
 mod tes {

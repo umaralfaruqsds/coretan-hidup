@@ -8,11 +8,14 @@ pub const GAYA: f32 = 28.0; pub const LOMPAT: f32 = 8.9; pub const JANGKAUAN: f3
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Buka { Meja, Tungku(i32), Peti(i32) }
 /// Yang ditekan pemain. `maju` dan `samping` dari -1 sampai 1; arah pandangnya ada di pemain.
 #[derive(Clone, Default)] pub struct Perintah { pub maju: f32, pub samping: f32, pub naik: bool, pub naik_baru: bool, pub jongkok: bool, pub lari: bool, pub gali: bool, pub gali_baru: bool, pub pakai: bool, pub pakai_baru: bool }
-#[derive(Clone)] pub struct Pemain { pub b: Badan, pub yaw: f32, pub pitch: f32, pub terbang: bool, pub hp: f32, pub lapar: f32, pub napas: f32, pub tas: Vec<Slot>, pub zirah: Slot, pub pilih: usize, pub fase: f32, pub ayun: f32, pub sakit: f32, pub gali: Option<((i32, i32, i32), f32)>, pub makan: f32, pub tarik: f32, pub jeda: f32, pub rumah: (f32, f32, f32), pub mati: bool, pub pulih: f32, pub kebal: f32, pub langkah: f32, lompat_lalu: f32 }
-impl Pemain { pub fn baru(a: (f32, f32, f32)) -> Self { Pemain { b: Badan::baru(a.0, a.1, a.2, 0.6, 1.8), yaw: 0.6, pitch: -0.08, terbang: false, hp: 20.0, lapar: 20.0, napas: 10.0, tas: vec![Slot::default(); 36], zirah: Slot::default(), pilih: 0, fase: 0.0, ayun: 0.0, sakit: 0.0, gali: None, makan: 0.0, tarik: 0.0, jeda: 0.0, rumah: a, mati: false, pulih: 0.0, kebal: 0.0, langkah: 0.0, lompat_lalu: 9.0 } } pub fn pegang(&self) -> Slot { self.tas[self.pilih] } pub fn mata(&self) -> Vec3 { Vec3::new(self.b.x, self.b.y + if self.b.jongkok { MATA - 0.22 } else { MATA }, self.b.z) } pub fn lihat(&self) -> Vec3 { pandang(self.yaw, self.pitch) } }
+#[derive(Clone)] pub struct Pemain { pub b: Badan, pub yaw: f32, pub pitch: f32, pub terbang: bool, pub hp: f32, pub lapar: f32, pub napas: f32, pub tas: Vec<Slot>, pub zirah: Slot, pub pilih: usize, pub fase: f32, pub ayun: f32, pub sakit: f32, pub gali: Option<((i32, i32, i32), f32)>, pub makan: f32, pub tarik: f32, pub jeda: f32, pub rumah: (f32, f32, f32), pub mati: bool, pub pulih: f32, pub kebal: f32, pub langkah: f32, lompat_lalu: f32, /** tokoh desktop yang sedang dimainkan; kosong = Penjelajah */ pub id: Option<u32>, pub nama: String, pub warna: u32, pub hias: u8, /** arah bidikan dari mata, kalau kameranya bukan di mata */ pub bidik: Option<Vec3>, /** badannya kelihatan karena kameranya di belakang */ pub tampak: bool }
+/// Warna dan topi pemain yang tidak memilih tokoh.
+pub const PENJELAJAH: (u32, u8) = (0x2f8fd8, 9);
+impl Pemain { pub fn baru(a: (f32, f32, f32)) -> Self { Pemain { b: Badan::baru(a.0, a.1, a.2, 0.6, 1.8), yaw: 0.6, pitch: -0.08, terbang: false, hp: 20.0, lapar: 20.0, napas: 10.0, tas: vec![Slot::default(); 36], zirah: Slot::default(), pilih: 0, fase: 0.0, ayun: 0.0, sakit: 0.0, gali: None, makan: 0.0, tarik: 0.0, jeda: 0.0, rumah: a, mati: false, pulih: 0.0, kebal: 0.0, langkah: 0.0, lompat_lalu: 9.0, id: None, nama: String::new(), warna: PENJELAJAH.0, hias: PENJELAJAH.1, bidik: None, tampak: false } } pub fn pegang(&self) -> Slot { self.tas[self.pilih] } pub fn mata(&self) -> Vec3 { Vec3::new(self.b.x, self.b.y + if self.b.jongkok { MATA - 0.22 } else { MATA }, self.b.z) } pub fn lihat(&self) -> Vec3 { self.bidik.unwrap_or_else(|| pandang(self.yaw, self.pitch)) } }
 pub const MISI: [&str; 13] = ["Tebang pohon untuk mendapat kayu", "Rakit meja (tekan E)", "Rakit beliung kayu di dekat meja", "Gali batu dengan beliung", "Rakit dan pasang obor", "Rakit beliung batu", "Rakit tungku dari 8 kerakal", "Lebur besi mentah di tungku", "Tidur di kasur sampai pagi", "Rakit beliung besi", "Temukan kristal senja jauh di bawah", "Rakit genta kuno", "Bunyikan genta di malam hari, kalahkan Raja Bayang"];
 
 pub struct Permainan { pub w: Dunia, pub p: Pemain, pub mode: Mode, pub mahluk: Vec<Mahluk>, pub teman: Vec<Teman>, pub jatuhan: Vec<Jatuhan>, pub peluru: Vec<Peluru>, pub serpih: Vec<Serpih>, pub sumbu: Vec<Sumbu>, pub misi: u32, pub kabar: Vec<(String, f32)>, pub bunyi: Vec<Bunyi>, pub buka: Option<Buka>, pub tidur: f32, pub menang: f32, pub guncang: f32, pub r: Acak, pub waktu: f32, pub kena: Option<Kena>, detik: f32, pulsa: f32, ke_pulsa: u32, pub pulang: Vec<u32>, /** berapa lama lagi tiap pijakan tetap turun */ pijak: std::collections::HashMap<i32, f32>, /** bagian pulau yang sudah dilihat, tiap 4 x 4 petak */ pub jelajah: Vec<bool> }
+pub const PALING_TEMAN: usize = 8;
 /// Banyaknya kotak peta di satu sisi pulau.
 pub const PETA: i32 = L / 4;
 
@@ -183,9 +186,22 @@ impl Permainan {
         if self.r.kena(dt * 20.0) { let q: Vec<Vec3> = self.sumbu.iter().map(|s| s.p + Vec3::Y * 1.1).collect(); for p in q { self.percik(p, 0xffd76a, 1, 1.0); } }
     }
 
+    // ---------- tokoh yang dimainkan ----------
+    /// Mulai memainkan tokoh lain; tas dan nyawanya tetap milik pemain. Yang tadi dimainkan ikut sebagai teman. Kalau yang dipilih sudah ada di sini
+    /// sebagai teman, pemain pindah ke tempatnya berdiri. Satu tokoh tidak pernah menjadi pemain dan teman sekaligus.
+    pub fn jadi(&mut self, id: Option<u32>, nama: String, warna: u32, hias: u8) {
+        if id == self.p.id { return; } let lama = (self.p.id, std::mem::replace(&mut self.p.nama, nama), self.p.warna, self.p.hias); let (dari, hadap) = (self.p.b, self.p.yaw);
+        (self.p.id, self.p.warna, self.p.hias) = (id, warna, hias); self.p.gali = None; self.p.makan = 0.0; self.p.tarik = 0.0; self.p.bidik = None; self.p.kebal = self.p.kebal.max(1.0);
+        let tukar = id.and_then(|n| self.teman.iter().position(|t| t.id == n)); if let Some(i) = tukar { let t = self.teman.remove(i); for s in t.bawa { if !s.kosong() { self.terima(s); } } self.p.b = Badan::baru(t.b.x, t.b.y, t.b.z, 0.6, 1.8); self.p.b.bebaskan(&self.w); self.p.yaw = t.hadap.rem_euclid(std::f32::consts::TAU); self.p.pitch = -0.08; self.p.terbang = false; }
+        if let (Some(n), nama, warna, hias) = lama { if self.teman.len() >= PALING_TEMAN { self.pulang.push(n); } else { self.teman_datang(n, nama, warna, hias); if let Some(t) = self.teman.last_mut() { if tukar.is_some() { t.b = Badan::baru(dari.x, dari.y, dari.z, 0.6, 1.8); t.hadap = hadap; } t.bilang("Gantian, ya. Aku ikut kamu."); } } }
+        let c = self.p.b.tengah(); self.percik(c, 0xe07bd0, 26, 3.0);
+    }
+    /// Tokohnya dipanggil pulang dari desktop di tengah permainan: pemain meneruskan sebagai Penjelajah.
+    pub fn lepas_tokoh(&mut self) { if self.p.id.take().is_none() { return; } let nama = std::mem::take(&mut self.p.nama); (self.p.warna, self.p.hias) = PENJELAJAH; let c = self.p.b.tengah(); self.percik(c, 0xe07bd0, 26, 3.0); self.beri_kabar(isi(t_("{} pulang ke desktop."), &nama)); }
+
     // ---------- teman dari desktop ----------
     fn di_samping(&self, i: usize) -> Badan { let u = self.p.yaw + 1.2 + i as f32 * 1.05; let d = arah(u) * (1.6 + (i / 4) as f32 * 0.9); let p = self.p.b; let mut b = Badan::baru(p.x + d.x, p.y, p.z + d.z, 0.6, 1.8); b.bebaskan(&self.w); if b.p().distance(p.p()) > 5.0 || (1..6).all(|k| !self.w.padat(b.x as i32, b.y as i32 - k, b.z as i32)) { b = Badan::baru(p.x, p.y, p.z, 0.6, 1.8); } b }
-    pub fn teman_datang(&mut self, id: u32, nama: String, warna: u32, hias: u8) { if self.teman.iter().any(|t| t.id == id) || self.teman.len() >= 8 { return; } let b = self.di_samping(self.teman.len()); self.percik(b.tengah(), 0xe07bd0, 26, 3.0); let mut t = Teman { id, nama, warna, hias, b, hadap: self.p.yaw + 3.14, fase: 0.0, ayun: 0.0, tugas: Tugas::Ikut, sasaran: None, gali: 0.0, macet: 0.0, jeda: 0.0, hp: 20.0, capek: 0.0, sakit: 0.0, bawa: vec![Slot::default(); 6], kata: String::new(), kata_sisa: 0.0, masuk: 0.0, celoteh: 30.0 }; t.bilang(["Wah, semuanya kotak!", "Aku ikut main!", "Kita bangun rumah, yuk."][id as usize % 3]); self.teman.push(t); }
+    pub fn teman_datang(&mut self, id: u32, nama: String, warna: u32, hias: u8) { if self.p.id == Some(id) || self.teman.iter().any(|t| t.id == id) || self.teman.len() >= PALING_TEMAN { return; } let b = self.di_samping(self.teman.len()); self.percik(b.tengah(), 0xe07bd0, 26, 3.0); let mut t = Teman { id, nama, warna, hias, b, hadap: self.p.yaw + 3.14, fase: 0.0, ayun: 0.0, tugas: Tugas::Ikut, sasaran: None, gali: 0.0, macet: 0.0, jeda: 0.0, hp: 20.0, capek: 0.0, sakit: 0.0, bawa: vec![Slot::default(); 6], kata: String::new(), kata_sisa: 0.0, masuk: 0.0, celoteh: 30.0 }; t.bilang(["Wah, semuanya kotak!", "Aku ikut main!", "Kita bangun rumah, yuk."][id as usize % 3]); self.teman.push(t); }
     pub fn suruh_teman(&mut self, i: usize, tugas: Tugas) { let Some(t) = self.teman.get_mut(i) else { return }; t.tugas = tugas; t.sasaran = None; t.gali = 0.0; t.macet = 0.0; t.bilang(match tugas { Tugas::Ikut => "Oke, aku ikut kamu.", Tugas::Kayu => "Siap, aku cari kayu!", Tugas::Tambang => "Aku menambang, ya.", Tugas::Jaga => "Aku jaga di sini." }); }
     /// Permainan disimpan atau ditutup: yang dibawa teman-teman diserahkan dulu, supaya tidak hilang.
     pub fn serahkan(&mut self) { for i in 0..self.teman.len() { for s in std::mem::replace(&mut self.teman[i].bawa, vec![Slot::default(); 6]) { if !s.kosong() { self.terima(s); } } } }
@@ -224,6 +240,16 @@ impl Permainan {
 }
 
 #[cfg(test)] mod tes { use super::*;
+    /// Siapa pun yang dipilih, satu tokoh hanya ada sekali: sebagai pemain atau sebagai teman.
+    #[test] fn ganti_tokoh_tidak_menggandakan() {
+        let mut g = rata(Mode::Bertahan); let nama = ["Claude", "Saga", "Daun"]; let jumlah = |g: &Permainan, n: u32| g.teman.iter().filter(|t| t.id == n).count() + (g.p.id == Some(n)) as usize;
+        g.p.tas[3] = Slot::baru(BESI, 7); g.jadi(Some(1), nama[0].into(), 0xf07a2e, 4); assert!(g.p.nama == "Claude" && g.teman.is_empty()); g.teman_datang(1, nama[0].into(), 1, 1); assert!(g.teman.is_empty(), "kabar dari desktop tentang tokoh yang dimainkan");
+        g.teman_datang(2, nama[1].into(), 2, 6); g.teman[0].b = Badan::baru(150.5, 41.0, 150.5, 0.6, 1.8); g.teman[0].bawa[0] = Slot::baru(KAYU, 4); let dari = g.p.b.p(); g.jadi(Some(2), nama[1].into(), 2, 6);
+        assert!(g.p.id == Some(2) && g.p.b.p().distance(Vec3::new(150.5, 41.0, 150.5)) < 1.5, "pindah ke tempat Saga {:?}", g.p.b.p()); assert!(g.teman.len() == 1 && g.teman[0].id == 1 && g.teman[0].b.p().distance(dari) < 0.1); assert!(g.p.tas[3].n == 7 && hitung(&g.p.tas, KAYU) == 4, "tas tetap, bawaan Saga diserahkan");
+        g.jadi(Some(3), nama[2].into(), 3, 2); g.jadi(None, String::new(), PENJELAJAH.0, PENJELAJAH.1); for n in 1..4 { assert_eq!(jumlah(&g, n), 1, "tokoh {n}"); } assert!(g.p.id.is_none() && g.teman.len() == 3);
+        for i in 0..5 { g.teman_datang(10 + i, "x".into(), 0, 0); } g.jadi(Some(20), "Baru".into(), 0, 0); g.jadi(Some(21), "Lagi".into(), 0, 0); assert!(g.teman.len() == 8 && g.pulang == [20], "yang tidak muat pulang ke desktop"); g.lepas_tokoh(); assert!(g.p.id.is_none() && g.p.warna == PENJELAJAH.0);
+        for _ in 0..240 { g.langkah(&Perintah { maju: 1.0, gali: true, ..Default::default() }, 1.0 / 60.0); }
+    }
     fn rata(mode: Mode) -> Permainan { let mut w = Dunia::kosong(4); for z in 0..L { for x in 0..L { let i = ix(x, 0, z); w.b[i..i + 40].fill(BATU); w.b[i + 40] = RUMPUT; } } w.sinari_semua(); w.waktu = HARI * 0.25; Permainan::rangka(w, Pemain::baru((160.5, 41.0, 160.5)), mode) }
     fn jalan(g: &mut Permainan, q: &Perintah, detik: f32) { let mut q = q.clone(); for _ in 0..(detik * 60.0) as i32 { g.langkah(&q, 1.0 / 60.0); q.gali_baru = false; q.pakai_baru = false; q.naik_baru = false; } }
     fn pandangi(g: &mut Permainan, p: Vec3) { let d = p - g.p.mata(); g.p.yaw = d.x.atan2(d.z); g.p.pitch = d.y.atan2(datar(d)); }
